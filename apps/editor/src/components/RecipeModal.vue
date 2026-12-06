@@ -5,6 +5,7 @@ import {
   parseRecipe,
   SPRITE_RECIPE_GUIDE
 } from '@twirapp/dudes-sprite'
+import IconX from '~icons/lucide/x'
 import type { Editor } from '../composables/useEditor.js'
 
 const props = defineProps<{
@@ -105,7 +106,7 @@ function applyJson(): void {
             </p>
           </div>
           <button type="button" class="close-btn" aria-label="Закрыть" @click="emit('close')">
-            ×
+            <IconX class="ico" aria-hidden="true" />
           </button>
         </div>
 
@@ -214,6 +215,8 @@ function applyJson(): void {
 }
 
 .close-btn {
+  display: grid;
+  place-items: center;
   width: 30px;
   height: 30px;
   border: 1px solid var(--border);

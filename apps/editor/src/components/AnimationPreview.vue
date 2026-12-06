@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
+import type { FunctionalComponent, SVGAttributes } from 'vue'
 
 import { FRAME_TAG_NAMES, renderFrame } from '@twirapp/dudes-sprite'
+import IconArrowLeft from '~icons/lucide/arrow-left'
+import IconArrowRight from '~icons/lucide/arrow-right'
+import IconArrowUp from '~icons/lucide/arrow-up'
+import IconPause from '~icons/lucide/pause'
+import IconPlay from '~icons/lucide/play'
 import type { Editor, PreviewMode } from '../composables/useEditor.js'
 import {
   resolvePreviewState,
@@ -12,10 +18,22 @@ const props = defineProps<{ editor: Editor }>()
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 
-const quickAnimations: { mode: PreviewMode; label: string; title: string }[] = [
-  { mode: 'walk-left', label: '← Идёт', title: 'Зацикленная ходьба влево' },
-  { mode: 'walk-right', label: 'Идёт →', title: 'Зацикленная ходьба вправо' },
-  { mode: 'jump-loop', label: '⤒ Прыгает', title: 'Зацикленный прыжок (jump → fall → land)' }
+const quickAnimations: {
+  mode: PreviewMode
+  label: string
+  title: string
+  icon: FunctionalComponent<SVGAttributes>
+  iconAfter?: boolean
+}[] = [
+  { mode: 'walk-left', label: 'Идёт', title: 'Зацикленная ходьба влево', icon: IconArrowLeft },
+  {
+    mode: 'walk-right',
+    label: 'Идёт',
+    title: 'Зацикленная ходьба вправо',
+    icon: IconArrowRight,
+    iconAfter: true
+  },
+  { mode: 'jump-loop', label: 'Прыгает', title: 'Зацикленный прыжок (jump → fall → land)', icon: IconArrowUp }
 ]
 
 let rafId = 0
@@ -212,8 +230,11 @@ onUnmounted(stop)
       <button
         type="button"
         class="play-toggle"
+        :aria-label="props.editor.isPlaying.value ? 'Pause' : 'Play'"
         @click="props.editor.isPlaying.value = !props.editor.isPlaying.value"
       >
+        <IconPause v-if="props.editor.isPlaying.value" class="ico" aria-hidden="true" />
+        <IconPlay v-else class="ico" aria-hidden="true" />
         {{ props.editor.isPlaying.value ? 'Pause' : 'Play' }}
       </button>
     </div>
@@ -236,7 +257,9 @@ onUnmounted(stop)
         :title="item.title"
         @click="selectQuickAnimation(item.mode)"
       >
+        <component :is="item.icon" v-if="!item.iconAfter" class="ico" aria-hidden="true" />
         {{ item.label }}
+        <component :is="item.icon" v-if="item.iconAfter" class="ico" aria-hidden="true" />
       </button>
     </div>
 
@@ -282,6 +305,9 @@ onUnmounted(stop)
 }
 
 .play-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 4px 10px;
   border: 1px solid var(--border);
   border-radius: 5px;
@@ -324,6 +350,10 @@ onUnmounted(stop)
 }
 
 .motion-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   padding: 7px 5px;
   border: 1px solid var(--border);
   border-radius: 6px;

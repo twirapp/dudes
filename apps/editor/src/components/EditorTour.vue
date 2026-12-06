@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import IconChevronLeft from '~icons/lucide/chevron-left'
+import IconChevronRight from '~icons/lucide/chevron-right'
 import { TOUR_STEPS } from '../lib/tour.js'
 
 const props = defineProps<{ open: boolean }>()
@@ -209,14 +211,16 @@ onUnmounted(() => {
             :disabled="isFirst"
             @click="prev"
           >
-            ← Назад
+            <IconChevronLeft class="ico" aria-hidden="true" />
+            Назад
           </button>
           <button
             type="button"
             class="tour-btn primary"
             @click="next"
           >
-            {{ isLast ? 'Понятно, погнали!' : 'Далее →' }}
+            {{ isLast ? 'Понятно, погнали!' : 'Далее' }}
+            <IconChevronRight v-if="!isLast" class="ico" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -341,6 +345,10 @@ onUnmounted(() => {
 }
 
 .tour-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 10px 16px;
   border: 1px solid var(--border);
   border-radius: 8px;

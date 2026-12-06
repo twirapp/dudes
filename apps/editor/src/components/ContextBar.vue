@@ -1,5 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+
+import IconFlipHorizontal2 from '~icons/lucide/flip-horizontal-2'
+import IconFlipVertical2 from '~icons/lucide/flip-vertical-2'
+import IconRedo2 from '~icons/lucide/redo-2'
+import IconRotateCw from '~icons/lucide/rotate-cw'
+import IconUndo2 from '~icons/lucide/undo-2'
 import type { Editor } from '../composables/useEditor.js'
 
 const props = defineProps<{ editor: Editor }>()
@@ -87,7 +93,8 @@ const hasSelection = computed(() => Boolean(props.editor.selectionMask.value))
         title="Зеркальная симметрия по горизонтали (лево ↔ право)"
         @click="props.editor.symmetryX.value = !props.editor.symmetryX.value"
       >
-        Зеркало ↔
+        <IconFlipHorizontal2 class="ico" aria-hidden="true" />
+        Зеркало
       </button>
       <button
         type="button"
@@ -96,7 +103,8 @@ const hasSelection = computed(() => Boolean(props.editor.selectionMask.value))
         title="Зеркальная симметрия по вертикали (верх ↕ низ)"
         @click="props.editor.symmetryY.value = !props.editor.symmetryY.value"
       >
-        Зеркало ↕
+        <IconFlipVertical2 class="ico" aria-hidden="true" />
+        Зеркало
       </button>
     </div>
 
@@ -126,7 +134,8 @@ const hasSelection = computed(() => Boolean(props.editor.selectionMask.value))
         title="Rotate active layer 90° clockwise"
         @click="props.editor.rotateActiveLayer('cw')"
       >
-        ↻ 90°
+        <IconRotateCw class="ico" aria-hidden="true" />
+        90°
       </button>
       <button
         v-if="hasSelection"
@@ -173,18 +182,20 @@ const hasSelection = computed(() => Boolean(props.editor.selectionMask.value))
         class="ctx-btn"
         :disabled="!props.editor.canUndo.value"
         title="Undo (Ctrl+Z)"
+        aria-label="Undo"
         @click="props.editor.undo()"
       >
-        ↶
+        <IconUndo2 class="ico" aria-hidden="true" />
       </button>
       <button
         type="button"
         class="ctx-btn"
         :disabled="!props.editor.canRedo.value"
         title="Redo (Ctrl+Shift+Z)"
+        aria-label="Redo"
         @click="props.editor.redo()"
       >
-        ↷
+        <IconRedo2 class="ico" aria-hidden="true" />
       </button>
     </div>
   </div>
@@ -221,6 +232,9 @@ const hasSelection = computed(() => Boolean(props.editor.selectionMask.value))
 }
 
 .ctx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 5px 9px;
   border: 1px solid var(--border);
   border-radius: 6px;

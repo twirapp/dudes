@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import IconPlus from '~icons/lucide/plus'
+import IconX from '~icons/lucide/x'
 import { getTemplates } from '../lib/templates.js'
 import type { TemplateId } from '../lib/templates.js'
 
@@ -27,7 +29,9 @@ const emit = defineEmits<{
           <h2>Start a dude</h2>
           <p>Pick a template to redraw, or start from a blank canvas.</p>
         </div>
-        <button type="button" class="close" @click="emit('close')">×</button>
+        <button type="button" class="close" aria-label="Close" @click="emit('close')">
+          <IconX class="ico" aria-hidden="true" />
+        </button>
       </header>
 
       <p v-if="props.error" class="load-error">{{ props.error }}</p>
@@ -51,7 +55,9 @@ const emit = defineEmits<{
           :disabled="props.loading"
           @click="emit('blank')"
         >
-          <span class="blank-preview">＋</span>
+          <span class="blank-preview" aria-hidden="true">
+            <IconPlus class="ico" />
+          </span>
           <span>Blank canvas</span>
         </button>
       </div>
@@ -111,11 +117,13 @@ const emit = defineEmits<{
 }
 
 .close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 22px;
-  line-height: 1;
   cursor: pointer;
 }
 
@@ -164,6 +172,10 @@ const emit = defineEmits<{
   border: 1px dashed var(--border);
   border-radius: 6px;
   color: var(--muted);
-  font-size: 26px;
+}
+
+.blank-preview .ico {
+  width: 28px;
+  height: 28px;
 }
 </style>

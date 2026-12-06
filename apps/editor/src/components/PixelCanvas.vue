@@ -2,6 +2,8 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { FRAME_SIZE } from '@twirapp/dudes-sprite'
+import IconMinus from '~icons/lucide/minus'
+import IconPlus from '~icons/lucide/plus'
 import { useCanvasViewport } from '../composables/useCanvasViewport.js'
 import type { Editor } from '../composables/useEditor.js'
 import {
@@ -350,11 +352,15 @@ onUnmounted(() => {
         Alt pick · RMB secondary · Shift snap · Space/MMB pan
       </span>
       <div class="zoom-controls">
-        <button type="button" @click="stepZoom(0.8)" aria-label="Zoom out">−</button>
+        <button type="button" aria-label="Zoom out" @click="stepZoom(0.8)">
+          <IconMinus class="ico" aria-hidden="true" />
+        </button>
         <button type="button" @click="resetView" title="Reset zoom & pan">
           {{ zoomPercent }}%
         </button>
-        <button type="button" @click="stepZoom(1.25)" aria-label="Zoom in">+</button>
+        <button type="button" aria-label="Zoom in" @click="stepZoom(1.25)">
+          <IconPlus class="ico" aria-hidden="true" />
+        </button>
       </div>
     </div>
   </div>
@@ -481,6 +487,9 @@ onUnmounted(() => {
 }
 
 .zoom-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 3px 8px;
   border: 1px solid var(--border);
   border-radius: 5px;

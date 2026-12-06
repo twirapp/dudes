@@ -8,6 +8,7 @@ import {
   FRAME_TAGS
 } from '@twirapp/dudes-sprite'
 import type { SpriteDocument, SpriteRecipe } from '@twirapp/dudes-sprite'
+import IconX from '~icons/lucide/x'
 
 import AnimationPreview from './components/AnimationPreview.vue'
 import ContextBar from './components/ContextBar.vue'
@@ -319,7 +320,9 @@ defineExpose({
 
     <p v-if="useLocalProjects && projects.error.value" class="save-error">
       Autosave failed: {{ projects.error.value }}. Export a backup.
-      <button type="button" @click="projects.clearError()">×</button>
+      <button type="button" aria-label="Dismiss" @click="projects.clearError()">
+        <IconX class="ico" aria-hidden="true" />
+      </button>
     </p>
 
     <main class="studio-body">

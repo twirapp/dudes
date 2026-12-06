@@ -1,4 +1,18 @@
 <script setup lang="ts">
+import type { FunctionalComponent, SVGAttributes } from 'vue'
+
+import IconSquareDashed from '~icons/lucide/square-dashed'
+import IconWandSparkles from '~icons/lucide/wand-sparkles'
+import IconMove from '~icons/lucide/move'
+import IconPencil from '~icons/lucide/pencil'
+import IconEraser from '~icons/lucide/eraser'
+import IconPaintBucket from '~icons/lucide/paint-bucket'
+import IconPipette from '~icons/lucide/pipette'
+import IconSlash from '~icons/lucide/slash'
+import IconSquare from '~icons/lucide/square'
+import IconCircle from '~icons/lucide/circle'
+import IconContrast from '~icons/lucide/contrast'
+import IconArrowRightLeft from '~icons/lucide/arrow-right-left'
 import type { Editor, EditorTool } from '../composables/useEditor.js'
 
 const props = defineProps<{ editor: Editor }>()
@@ -7,21 +21,21 @@ interface ToolDef {
   id: EditorTool
   label: string
   shortcut: string
-  glyph: string
+  icon: FunctionalComponent<SVGAttributes>
 }
 
 const tools: ToolDef[] = [
-  { id: 'marquee', label: 'Rectangular Marquee', shortcut: 'M', glyph: '▭' },
-  { id: 'wand', label: 'Magic Wand', shortcut: 'W', glyph: '✦' },
-  { id: 'move', label: 'Move Cel / Selection', shortcut: 'V', glyph: '✥' },
-  { id: 'brush', label: 'Pencil', shortcut: 'B', glyph: '✎' },
-  { id: 'eraser', label: 'Eraser', shortcut: 'E', glyph: '⌫' },
-  { id: 'fill', label: 'Paint Bucket', shortcut: 'G', glyph: '◧' },
-  { id: 'eyedropper', label: 'Eyedropper (or hold Alt)', shortcut: 'I', glyph: '◉' },
-  { id: 'line', label: 'Line (Shift snaps)', shortcut: 'L', glyph: '╱' },
-  { id: 'rect', label: 'Rectangle (Shift square)', shortcut: 'U', glyph: '□' },
-  { id: 'ellipse', label: 'Ellipse (Shift circle)', shortcut: 'O', glyph: '◯' },
-  { id: 'shading', label: 'Shading (LMB lighten / RMB darken)', shortcut: 'D', glyph: '◐' }
+  { id: 'marquee', label: 'Rectangular Marquee', shortcut: 'M', icon: IconSquareDashed },
+  { id: 'wand', label: 'Magic Wand', shortcut: 'W', icon: IconWandSparkles },
+  { id: 'move', label: 'Move Cel / Selection', shortcut: 'V', icon: IconMove },
+  { id: 'brush', label: 'Pencil', shortcut: 'B', icon: IconPencil },
+  { id: 'eraser', label: 'Eraser', shortcut: 'E', icon: IconEraser },
+  { id: 'fill', label: 'Paint Bucket', shortcut: 'G', icon: IconPaintBucket },
+  { id: 'eyedropper', label: 'Eyedropper (or hold Alt)', shortcut: 'I', icon: IconPipette },
+  { id: 'line', label: 'Line (Shift snaps)', shortcut: 'L', icon: IconSlash },
+  { id: 'rect', label: 'Rectangle (Shift square)', shortcut: 'U', icon: IconSquare },
+  { id: 'ellipse', label: 'Ellipse (Shift circle)', shortcut: 'O', icon: IconCircle },
+  { id: 'shading', label: 'Shading (LMB lighten / RMB darken)', shortcut: 'D', icon: IconContrast }
 ]
 </script>
 
@@ -38,7 +52,7 @@ const tools: ToolDef[] = [
         :aria-label="item.label"
         @click="props.editor.setTool(item.id)"
       >
-        <span class="glyph">{{ item.glyph }}</span>
+        <component :is="item.icon" class="ico glyph" aria-hidden="true" />
         <span class="key">{{ item.shortcut }}</span>
       </button>
     </div>
@@ -63,9 +77,10 @@ const tools: ToolDef[] = [
         type="button"
         class="swap-btn"
         title="Swap FG/BG colors (X)"
+        aria-label="Swap FG/BG colors"
         @click="props.editor.swapColors()"
       >
-        ⇄
+        <IconArrowRightLeft class="ico" aria-hidden="true" />
       </button>
     </div>
   </aside>
@@ -116,9 +131,9 @@ const tools: ToolDef[] = [
   color: var(--accent-strong);
 }
 
-.glyph {
-  font-size: 19px;
-  line-height: 1;
+.dock-btn .glyph {
+  width: 18px;
+  height: 18px;
 }
 
 .key {
@@ -177,13 +192,15 @@ const tools: ToolDef[] = [
 }
 
 .swap-btn {
+  display: grid;
+  place-items: center;
   width: 34px;
-  padding: 2px 0;
+  height: 22px;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--surface-2);
   color: var(--muted);
-  font-size: 11px;
   cursor: pointer;
 }
 

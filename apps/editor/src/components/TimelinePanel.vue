@@ -8,6 +8,17 @@ import {
   LAYERS
 } from '@twirapp/dudes-sprite'
 import type { FrameTag, Layer } from '@twirapp/dudes-sprite'
+import IconChevronDown from '~icons/lucide/chevron-down'
+import IconChevronUp from '~icons/lucide/chevron-up'
+import IconEye from '~icons/lucide/eye'
+import IconEyeOff from '~icons/lucide/eye-off'
+import IconLock from '~icons/lucide/lock'
+import IconLockOpen from '~icons/lucide/lock-open'
+import IconPause from '~icons/lucide/pause'
+import IconPlay from '~icons/lucide/play'
+import IconRepeat from '~icons/lucide/repeat'
+import IconStepBack from '~icons/lucide/step-back'
+import IconStepForward from '~icons/lucide/step-forward'
 import type { Editor } from '../composables/useEditor.js'
 import {
   downloadBytes,
@@ -108,17 +119,35 @@ async function importActiveStrip(event: Event): Promise<void> {
   <section class="timeline" data-tour="timeline">
     <div class="timeline-bar">
       <div class="bar-group">
-        <button type="button" class="tb-btn" title="Previous frame (,)" @click="props.editor.stepFrame(-1)">◀</button>
         <button
           type="button"
-          class="tb-btn"
+          class="tb-btn icon"
+          title="Previous frame (,)"
+          aria-label="Previous frame"
+          @click="props.editor.stepFrame(-1)"
+        >
+          <IconStepBack class="ico" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          class="tb-btn icon"
           :class="{ active: props.editor.isPlaying.value }"
           title="Play / Pause preview (Enter)"
+          :aria-label="props.editor.isPlaying.value ? 'Pause preview' : 'Play preview'"
           @click="props.editor.isPlaying.value = !props.editor.isPlaying.value"
         >
-          {{ props.editor.isPlaying.value ? '⏸' : '▶' }}
+          <IconPause v-if="props.editor.isPlaying.value" class="ico" aria-hidden="true" />
+          <IconPlay v-else class="ico" aria-hidden="true" />
         </button>
-        <button type="button" class="tb-btn" title="Next frame (.)" @click="props.editor.stepFrame(1)">▶|</button>
+        <button
+          type="button"
+          class="tb-btn icon"
+          title="Next frame (.)"
+          aria-label="Next frame"
+          @click="props.editor.stepFrame(1)"
+        >
+          <IconStepForward class="ico" aria-hidden="true" />
+        </button>
       </div>
 
       <span class="divider" />
@@ -215,10 +244,14 @@ async function importActiveStrip(event: Event): Promise<void> {
         <button
           type="button"
           class="tb-btn"
+          :class="{ icon: !props.collapsed }"
           :title="props.collapsed ? 'Развернуть таймлайн' : 'Свернуть таймлайн'"
+          :aria-label="props.collapsed ? 'Развернуть таймлайн' : 'Свернуть таймлайн'"
           @click="emit('toggleCollapse')"
         >
-          {{ props.collapsed ? '▴ Таймлайн' : '▾' }}
+          <IconChevronDown v-if="props.collapsed" class="ico" aria-hidden="true" />
+          <IconChevronUp v-else class="ico" aria-hidden="true" />
+          <span v-if="props.collapsed">Таймлайн</span>
         </button>
       </div>
     </div>
@@ -247,7 +280,11 @@ async function importActiveStrip(event: Event): Promise<void> {
           @click="selectTag(tag.name, tag.from)"
         >
           <span>{{ tag.name }}</span>
-          <span v-if="props.editor.previewMode.value === tag.name" class="tag-loop" aria-hidden="true">↻</span>
+          <IconRepeat
+            v-if="props.editor.previewMode.value === tag.name"
+            class="ico tag-loop"
+            aria-hidden="true"
+          />
         </button>
 
         <!-- Row 2: Composite Frame Thumbnails -->
@@ -279,18 +316,22 @@ async function importActiveStrip(event: Event): Promise<void> {
               type="button"
               class="icon-btn"
               :title="props.editor.visibleLayers.value[layer] ? 'Hide layer (Alt+click to solo)' : 'Show layer (Alt+click to solo)'"
+              :aria-label="props.editor.visibleLayers.value[layer] ? 'Hide layer' : 'Show layer'"
               @click="onEyeClick(layer, $event)"
             >
-              {{ props.editor.visibleLayers.value[layer] ? '👁' : '·' }}
+              <IconEye v-if="props.editor.visibleLayers.value[layer]" class="ico" aria-hidden="true" />
+              <IconEyeOff v-else class="ico" aria-hidden="true" />
             </button>
             <button
               type="button"
               class="icon-btn"
               :class="{ locked: props.editor.lockedLayers.value[layer] }"
               :title="props.editor.lockedLayers.value[layer] ? 'Unlock layer' : 'Lock layer'"
+              :aria-label="props.editor.lockedLayers.value[layer] ? 'Unlock layer' : 'Lock layer'"
               @click="props.editor.toggleLayerLock(layer)"
             >
-              {{ props.editor.lockedLayers.value[layer] ? '🔒' : '○' }}
+              <IconLock v-if="props.editor.lockedLayers.value[layer]" class="ico" aria-hidden="true" />
+              <IconLockOpen v-else class="ico" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -372,6 +413,10 @@ async function importActiveStrip(event: Event): Promise<void> {
 }
 
 .tb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   padding: 5px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -380,6 +425,12 @@ async function importActiveStrip(event: Event): Promise<void> {
   font-family: var(--mono);
   font-size: 12px;
   cursor: pointer;
+}
+
+.tb-btn.icon {
+  width: 28px;
+  height: 28px;
+  padding: 0;
 }
 
 .tb-btn:hover:not(:disabled) {
@@ -463,8 +514,9 @@ async function importActiveStrip(event: Event): Promise<void> {
   box-shadow: inset 0 0 0 1px var(--tag-color);
 }
 
-.tag-loop {
-  font-size: 11px;
+.tag-bracket .tag-loop {
+  width: 12px;
+  height: 12px;
   opacity: 0.9;
 }
 
@@ -521,6 +573,8 @@ async function importActiveStrip(event: Event): Promise<void> {
 }
 
 .icon-btn {
+  display: grid;
+  place-items: center;
   width: 20px;
   height: 20px;
   padding: 0;
@@ -528,8 +582,12 @@ async function importActiveStrip(event: Event): Promise<void> {
   border-radius: 4px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
   cursor: pointer;
+}
+
+.icon-btn .ico {
+  width: 14px;
+  height: 14px;
 }
 
 .icon-btn:hover {
