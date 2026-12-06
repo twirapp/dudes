@@ -1,13 +1,19 @@
 import { expect, it } from 'vitest'
 
 import {
+  bytesToBase64,
   createDocument,
   decodePng,
+  documentToDataUrls,
+  documentToSpriteLayers,
+  getPixel,
+  layerToStrip,
   renderFrame,
   renderFramePng,
   renderPreviewPng,
   rgba,
   setPixel,
+  stripToLayer,
   validateDocument
 } from '../src/index.js'
 
@@ -66,4 +72,37 @@ it('rejects out-of-range frames', () => {
   expect(() =>
     renderFramePng(createDocument('T'), -1)
   ).toThrow(/frame must be 0\.\.8/)
+})
+
+it('skips hidden layers when rendering', () => {
+  const doc = createDocument('T')
+  setPixel(doc, 'body', 0, 2, 2, rgba(255, 255, 255))
+  setPixel(doc, 'eyes', 0, 2, 2, rgba(255, 0, 0))
+
+  const index = (2 * 32 + 2) * 4
+  const out = renderFrame(doc, 0, doc.colors, { eyes: false })
+  expect([...out.slice(index, index + 4)]).toEqual([0x96, 0x96, 0x96, 0xff])
+})
+
+it('round-trips a single layer strip and exports base64 data URLs', () => {
+  const doc = createDocument('T')
+  setPixel(doc, 'body', 0, 3, 4, rgba(200, 200, 200))
+  setPixel(doc, 'hat', 6, 1, 2, rgba(255, 0, 128))
+
+  const hatStrip = layerToStrip(doc, 'hat')
+  const target = createDocument('Target')
+  stripToLayer(target, 'hat', hatStrip)
+  expect(getPixel(target, 'hat', 6, 1, 2)).toBe(rgba(255, 0, 128))
+
+  const dataUrls = documentToDataUrls(doc)
+  expect(dataUrls.body.startsWith('data:image/png;base64,')).toBe(true)
+  expect(bytesToBase64(new Uint8Array([77, 97, 110]))).toBe('TWFu')
+
+  const activeLayers = documentToSpriteLayers(doc)
+  expect(activeLayers.map((item) => item.layer)).toEqual(['body', 'hat'])
+  expect(
+    documentToSpriteLayers(doc, { visibleLayers: { hat: false } }).map(
+      (item) => item.layer
+    )
+  ).toEqual(['body'])
 })

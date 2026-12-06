@@ -2,7 +2,14 @@ import { FRAME_COUNT, LAYERS, PREVIEW_COLUMNS } from './constants.js'
 import { parseHexColor } from './color.js'
 import { assertFrame } from './document.js'
 import { encodePng } from './png.js'
-import type { Colors, Layer, Rgba, SpriteDocument, ValidationIssue } from './types.js'
+import type {
+  Colors,
+  Layer,
+  LayerVisibility,
+  Rgba,
+  SpriteDocument,
+  ValidationIssue
+} from './types.js'
 
 export function validateDocument(doc: SpriteDocument): ValidationIssue[] {
   const issues: ValidationIssue[] = []
@@ -90,7 +97,8 @@ function tintPixel(color: Rgba, tintColor: Rgba): Rgba {
 export function renderFrame(
   doc: SpriteDocument,
   frame: number,
-  colors: Colors = doc.colors
+  colors: Colors = doc.colors,
+  visibleLayers?: LayerVisibility
 ): Uint8Array {
   assertFrame(frame)
 
@@ -100,6 +108,7 @@ export function renderFrame(
   ) as Record<Layer, Rgba>
 
   for (const layer of LAYERS) {
+    if (visibleLayers && visibleLayers[layer] === false) continue
     const data = doc.layers[layer][frame]
     const tint = tints[layer]
 
@@ -121,7 +130,11 @@ export function renderFrame(
 export function renderFramePng(
   doc: SpriteDocument,
   frame: number,
-  options: { scale?: number } = {}
+  options: {
+    scale?: number
+    colors?: Colors
+    visibleLayers?: LayerVisibility
+  } = {}
 ): Uint8Array {
   assertFrame(frame)
 
@@ -129,13 +142,27 @@ export function renderFramePng(
   const size = 32 * scale
   const data = new Uint8Array(size * size * 4)
   paintChecker(data, size, size, scale)
-  blitFrame(doc, frame, data, size, 0, 0, scale)
+  blitFrame(
+    doc,
+    frame,
+    data,
+    size,
+    0,
+    0,
+    scale,
+    options.colors,
+    options.visibleLayers
+  )
   return encodePng(data, size, size)
 }
 
 export function renderPreviewPng(
   doc: SpriteDocument,
-  options: { scale?: number } = {}
+  options: {
+    scale?: number
+    colors?: Colors
+    visibleLayers?: LayerVisibility
+  } = {}
 ): Uint8Array {
   const scale = options.scale ?? 4
   const cell = 32 * scale
@@ -148,7 +175,17 @@ export function renderPreviewPng(
   for (let frame = 0; frame < FRAME_COUNT; frame++) {
     const column = frame % PREVIEW_COLUMNS
     const row = Math.floor(frame / PREVIEW_COLUMNS)
-    blitFrame(doc, frame, data, width, column * cell, row * cell, scale)
+    blitFrame(
+      doc,
+      frame,
+      data,
+      width,
+      column * cell,
+      row * cell,
+      scale,
+      options.colors,
+      options.visibleLayers
+    )
   }
 
   return encodePng(data, width, height)
@@ -185,9 +222,11 @@ function blitFrame(
   targetWidth: number,
   offsetX: number,
   offsetY: number,
-  scale: number
+  scale: number,
+  colors?: Colors,
+  visibleLayers?: LayerVisibility
 ): void {
-  const pixels = renderFrame(doc, frame)
+  const pixels = renderFrame(doc, frame, colors, visibleLayers)
 
   for (let y = 0; y < 32; y++) {
     for (let x = 0; x < 32; x++) {

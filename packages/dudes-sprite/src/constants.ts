@@ -31,6 +31,13 @@ export const LOOP_DURATION = FRAME_DURATIONS.reduce(
 
 export const PREVIEW_COLUMNS = 3
 
+export const COLLIDER = {
+  x: 8,
+  y: 3,
+  width: 16,
+  height: 22
+} as const
+
 export const DEFAULT_COLORS: Colors = {
   body: '#969696',
   eyes: '#FFFFFF',

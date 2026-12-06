@@ -3,9 +3,13 @@ import { expect, it } from 'vitest'
 import {
   clearFrame,
   copyFrame,
+  copyLayerFrame,
   createDocument,
   frameAt,
+  frameAtTag,
+  getFrameTag,
   getPixel,
+  isLayerEmpty,
   mirrorFrame,
   setPixel,
   shiftFrame
@@ -68,4 +72,46 @@ it('maps elapsed time to engine frames', () => {
   expect(
     [0, 299, 300, 899, 900, 999, 1499, 1500].map(frameAt)
   ).toEqual([0, 0, 1, 2, 3, 3, 8, 0])
+})
+
+it('copies a single layer frame without touching other layers', () => {
+  const doc = createDocument('T')
+  setPixel(doc, 'body', 0, 1, 1, RED)
+  setPixel(doc, 'eyes', 0, 2, 2, BLUE)
+
+  copyLayerFrame(doc, 'body', 0, 3)
+
+  expect(getPixel(doc, 'body', 3, 1, 1)).toBe(RED)
+  expect(getPixel(doc, 'eyes', 3, 2, 2)).toBe(0)
+})
+
+it('detects empty vs populated layers', () => {
+  const doc = createDocument('T')
+  expect(isLayerEmpty(doc, 'hat')).toBe(true)
+
+  setPixel(doc, 'hat', 5, 10, 10, RED)
+  expect(isLayerEmpty(doc, 'hat')).toBe(false)
+})
+
+it('resolves frame tags and animates within a single tag', () => {
+  expect([0, 2, 3, 4, 5, 6, 8].map(getFrameTag)).toEqual([
+    'idle',
+    'idle',
+    'jump',
+    'fall',
+    'land',
+    'run',
+    'run'
+  ])
+
+  expect([0, 299, 300, 600, 900].map((t) => frameAtTag('idle', t))).toEqual([
+    0, 0, 1, 2, 0
+  ])
+  expect([0, 99, 100, 200, 300].map((t) => frameAtTag('run', t))).toEqual([
+    6, 6, 7, 8, 6
+  ])
+  expect(frameAtTag('jump', 500)).toBe(3)
+  expect([0, 249, 250, 500].map((t) => frameAtTag('run', t, 4))).toEqual([
+    6, 6, 7, 8
+  ])
 })

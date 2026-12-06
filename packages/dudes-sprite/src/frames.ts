@@ -1,6 +1,13 @@
-import { FRAME_DURATIONS, FRAME_SIZE, LAYERS, LOOP_DURATION } from './constants.js'
+import {
+  FRAME_COUNT,
+  FRAME_DURATIONS,
+  FRAME_SIZE,
+  FRAME_TAGS,
+  LAYERS,
+  LOOP_DURATION
+} from './constants.js'
 import { assertFrame, assertLayer } from './document.js'
-import type { Layer, SpriteDocument } from './types.js'
+import type { FrameTag, Layer, SpriteDocument } from './types.js'
 
 export function copyFrame(
   doc: SpriteDocument,
@@ -13,6 +20,58 @@ export function copyFrame(
   for (const layer of LAYERS) {
     doc.layers[layer][to].set(doc.layers[layer][from])
   }
+}
+
+export function copyLayerFrame(
+  doc: SpriteDocument,
+  layer: Layer,
+  from: number,
+  to: number
+): void {
+  assertLayer(layer)
+  assertFrame(from)
+  assertFrame(to)
+  doc.layers[layer][to].set(doc.layers[layer][from])
+}
+
+export function isLayerEmpty(doc: SpriteDocument, layer: Layer): boolean {
+  assertLayer(layer)
+  for (let frame = 0; frame < FRAME_COUNT; frame++) {
+    const data = doc.layers[layer][frame]
+    for (let i = 3; i < data.length; i += 4) {
+      if (data[i] !== 0) return false
+    }
+  }
+  return true
+}
+
+export function getFrameTag(frame: number): FrameTag {
+  assertFrame(frame)
+  const tag = FRAME_TAGS.find((entry) => frame >= entry.from && frame <= entry.to)
+  return tag?.name ?? 'idle'
+}
+
+export function frameAtTag(
+  tag: FrameTag,
+  elapsedMs: number,
+  fps?: number
+): number {
+  const def = FRAME_TAGS.find((entry) => entry.name === tag)
+  if (!def) {
+    throw new RangeError(`unknown frame tag: ${String(tag)}`)
+  }
+
+  const count = def.to - def.from + 1
+  if (count <= 1) return def.from
+
+  const frameDuration =
+    fps !== undefined && Number.isFinite(fps) && fps > 0
+      ? 1000 / fps
+      : def.duration
+  const total = frameDuration * count
+  const remaining = ((elapsedMs % total) + total) % total
+  const offset = Math.min(count - 1, Math.floor(remaining / frameDuration))
+  return def.from + offset
 }
 
 export function shiftFrame(

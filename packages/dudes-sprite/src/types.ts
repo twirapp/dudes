@@ -41,3 +41,10 @@ export interface DudeManifest {
   layers: Partial<Record<Layer, string>>
   colors: Colors
 }
+
+export type LayerVisibility = Partial<Record<Layer, boolean>>
+
+export interface SpriteLayerSource {
+  layer: Layer
+  src: string
+}
