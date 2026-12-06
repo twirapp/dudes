@@ -23,15 +23,15 @@
     "types": "vue-tsc --declaration --emitDeclarationOnly"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "6.1.1",
-    "vite": "8.4.1",
-    "vue-tsc": "3.4.0"
+    "@vitejs/plugin-vue": "catalog:",
+    "vite": "catalog:",
+    "vue-tsc": "catalog:"
   },
   "peerDependencies": {
     "vue": ">=3.0.0"
   },
   "dependencies": {
     "@twirapp/dudes": "workspace:*",
-    "vue": "3.5.47"
+    "vue": "catalog:"
   }
 }

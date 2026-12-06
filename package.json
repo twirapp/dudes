@@ -12,8 +12,8 @@
     "changeset": "changeset"
   },
   "devDependencies": {
-    "@changesets/cli": "3.1.0",
-    "@crashmax/prettier-config": "5.0.2",
-    "turbo": "2.11.13"
+    "@changesets/cli": "catalog:",
+    "@crashmax/prettier-config": "catalog:",
+    "turbo": "catalog:"
   }
 }

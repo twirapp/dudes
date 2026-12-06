@@ -21,14 +21,6 @@ export default defineConfig({
           }
         },
         {
-          name: 'sprite-builder',
-          filename: 'sprite-builder.html',
-          entry: '/src/pages/sprite-builder/index.ts',
-          data: {
-            title: 'Dudes Sprite Builder'
-          }
-        },
-        {
           name: 'overlay',
           filename: 'overlay.html',
           entry: '/src/pages/overlay/index.ts',

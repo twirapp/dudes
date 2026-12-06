@@ -20,10 +20,10 @@
     "build": "vite build"
   },
   "devDependencies": {
-    "vite": "8.4.1",
-    "vite-plugin-dts": "5.1.2"
+    "vite": "catalog:",
+    "vite-plugin-dts": "catalog:"
   },
   "dependencies": {
-    "pixi.js": "8.23.0"
+    "pixi.js": "catalog:"
   }
 }
