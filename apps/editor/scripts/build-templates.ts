@@ -11,7 +11,7 @@ import {
   documentFromStrips,
   renderFramePng
 } from '@twirapp/dudes-sprite'
-import type { Layer, SpriteDocument } from '@twirapp/dudes-sprite'
+import type { ColliderBox, Layer, SpriteDocument } from '@twirapp/dudes-sprite'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(here, '../../..')
@@ -64,12 +64,69 @@ for (const template of stockTemplates) {
     await readFile(join(spritesDir, template.file))
   )
   const doc = documentFromStockSheet(template.name, sheet)
+  if (template.id === 'nyan-cat') {
+    doc.collider = nyanCatCollider(doc)
+    console.log('nyan collider', doc.collider)
+  }
   await writeFile(join(outputDir, `${template.id}.zip`), buildPackage(doc))
   await writeFile(
     join(outputDir, `${template.id}.png`),
     renderFramePng(doc, 0, { scale: 4 })
   )
   console.log(`built ${template.id}`)
+}
+
+/** Cat body and face, leaving the rainbow trail outside the physics box. */
+function nyanCatCollider(doc: SpriteDocument): ColliderBox {
+  let minX = FRAME_SIZE
+  let minY = FRAME_SIZE
+  let maxX = -1
+  let maxY = -1
+
+  for (let frame = 0; frame < FRAME_COUNT; frame++) {
+    includePixels(doc.layers.body[frame], false)
+    includePixels(doc.layers.eyes[frame], true)
+  }
+
+  if (maxX < 0) {
+    return doc.collider
+  }
+
+  return {
+    x: minX,
+    y: minY,
+    width: maxX - minX + 1,
+    height: maxY - minY + 1
+  }
+
+  function includePixels(data: Uint8Array, skipRainbow: boolean): void {
+    for (let y = 0; y < FRAME_SIZE; y++) {
+      for (let x = 0; x < FRAME_SIZE; x++) {
+        const index = (y * FRAME_SIZE + x) * 4
+        if (data[index + 3] < 128) continue
+        if (
+          skipRainbow &&
+          isRainbowTrail(data[index], data[index + 1], data[index + 2])
+        ) {
+          continue
+        }
+        if (x < minX) minX = x
+        if (y < minY) minY = y
+        if (x > maxX) maxX = x
+        if (y > maxY) maxY = y
+      }
+    }
+  }
+}
+
+function isRainbowTrail(r: number, g: number, b: number): boolean {
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  if (max - min < 90) return false
+  // Pink face and the tan pastry stay inside the box.
+  if (r > 220 && b > 120 && g > 100 && g < 210) return false
+  if (r > 220 && g > 160 && b > 100 && b < 190) return false
+  return true
 }
 
 function documentFromStockSheet(

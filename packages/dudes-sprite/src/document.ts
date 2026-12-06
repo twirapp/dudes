@@ -1,3 +1,4 @@
+import { defaultCollider, parseCollider } from './collider.js'
 import { DEFAULT_COLORS, FRAME_COUNT, FRAME_SIZE, LAYERS } from './constants.js'
 import { TRANSPARENT } from './color.js'
 import type { Colors, Layer, Rgba, SpriteDocument } from './types.js'
@@ -22,7 +23,8 @@ export function createDocument(
   return {
     name,
     colors: { ...DEFAULT_COLORS, ...colors },
-    layers
+    layers,
+    collider: defaultCollider()
   }
 }
 
@@ -37,7 +39,8 @@ export function cloneDocument(doc: SpriteDocument): SpriteDocument {
   return {
     name: doc.name,
     colors: { ...doc.colors },
-    layers
+    layers,
+    collider: parseCollider(doc.collider)
   }
 }
 

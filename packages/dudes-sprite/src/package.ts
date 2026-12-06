@@ -1,5 +1,6 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 
+import { parseCollider } from './collider.js'
 import { LAYERS } from './constants.js'
 import { PackageError } from './errors.js'
 import { renderPreviewPng } from './render.js'
@@ -15,7 +16,8 @@ export function createManifest(doc: SpriteDocument): DudeManifest {
     layers: Object.fromEntries(
       LAYERS.map((layer) => [layer, `${layer}.png`])
     ) as DudeManifest['layers'],
-    colors: { ...doc.colors }
+    colors: { ...doc.colors },
+    collider: parseCollider(doc.collider)
   }
 }
 
@@ -92,5 +94,7 @@ export function readPackage(zip: Uint8Array): SpriteDocument {
     if (file) strips[layer] = file
   }
 
-  return documentFromStrips(manifest.name, strips, colors)
+  const doc = documentFromStrips(manifest.name, strips, colors)
+  doc.collider = parseCollider(manifest.collider)
+  return doc
 }

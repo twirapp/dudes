@@ -22,9 +22,17 @@ export namespace DudesTypes {
     sprite: SpriteData
   }
 
+  export interface SpriteCollider {
+    x: number
+    y: number
+    width: number
+    height: number
+  }
+
   export interface SpriteData {
     name: string
     layers: SpriteLayer[]
+    collider?: SpriteCollider
   }
 
   export interface SpriteLayer {

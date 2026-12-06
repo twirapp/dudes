@@ -1,6 +1,7 @@
 import type { ComputedRef, Ref, ShallowRef } from 'vue'
 
 import type {
+  ColliderBox,
   Layer,
   Rgba,
   SpriteDocument,
@@ -190,6 +191,7 @@ export interface Editor {
   importActiveLayerStrip: (png: Uint8Array) => void
   applySpriteRecipe: (recipe: SpriteRecipe, mode?: 'overlay' | 'replace') => void
   exportRecipe: () => SpriteRecipe
+  setCollider: (next: ColliderBox, recordHistory?: boolean) => void
   undo: () => void
   redo: () => void
   saveFrameAndNext: () => boolean

@@ -1,15 +1,18 @@
 import { computed, ref, shallowRef } from 'vue'
 
 import {
+  colliderEquals,
   formatHexColor,
   FRAME_COUNT,
   FRAME_SIZE,
   LAYERS,
+  parseCollider,
   parseHexColor,
   TRANSPARENT,
   validateDocument
 } from '@twirapp/dudes-sprite'
 import type {
+  ColliderBox,
   Layer,
   Rgba,
   SpriteDocument,
@@ -56,6 +59,7 @@ function createLayerFlags(value: boolean): Record<Layer, boolean> {
 }
 
 export function useEditor(initial: SpriteDocument): Editor {
+  initial.collider = parseCollider(initial.collider)
   const doc = shallowRef(initial)
   const revision = ref(0)
   const activeLayer = ref<Layer>('body')
@@ -268,6 +272,14 @@ export function useEditor(initial: SpriteDocument): Editor {
     }
   }
 
+  function setCollider(next: ColliderBox, recordHistory = false): void {
+    const normalized = parseCollider(next)
+    if (colliderEquals(parseCollider(doc.value.collider), normalized)) return
+    if (recordHistory) history.push(doc.value)
+    doc.value.collider = normalized
+    touch()
+  }
+
   function undo(): void {
     selection.floatingSelection.value = null
     const previous = history.undo(doc.value)
@@ -285,6 +297,7 @@ export function useEditor(initial: SpriteDocument): Editor {
   }
 
   function replaceDocument(next: SpriteDocument): void {
+    next.collider = parseCollider(next.collider)
     history.reset()
     doc.value = next
     activeFrame.value = 0
@@ -387,6 +400,7 @@ export function useEditor(initial: SpriteDocument): Editor {
     importActiveLayerStrip: frameActions.importActiveLayerStrip,
     applySpriteRecipe: frameActions.applySpriteRecipe,
     exportRecipe: frameActions.exportRecipe,
+    setCollider,
     undo,
     redo,
     saveFrameAndNext: frameActions.saveFrameAndNext,

@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
-import { FRAME_SIZE } from '@twirapp/dudes-sprite'
+import {
+  colliderHandleAt,
+  dragCollider,
+  FRAME_SIZE
+} from '@twirapp/dudes-sprite'
+import type { ColliderBox, ColliderHandle } from '@twirapp/dudes-sprite'
 import IconMinus from '~icons/lucide/minus'
 import IconPlus from '~icons/lucide/plus'
 import { useCanvasViewport } from '../composables/useCanvasViewport.js'
@@ -47,6 +52,37 @@ let dragStart: [number, number] | null = null
 let dragCurrent: [number, number] | null = null
 let lastCell: [number, number] | null = null
 let dragShift = false
+let colliderDrag: {
+  handle: ColliderHandle
+  origin: ColliderBox
+  start: [number, number]
+  pushed: boolean
+} | null = null
+
+const colliderCursor = ref('')
+
+const HANDLE_CURSOR: Record<ColliderHandle, string> = {
+  move: 'move',
+  n: 'ns-resize',
+  s: 'ns-resize',
+  e: 'ew-resize',
+  w: 'ew-resize',
+  nw: 'nwse-resize',
+  se: 'nwse-resize',
+  ne: 'nesw-resize',
+  sw: 'nesw-resize'
+}
+
+function syncColliderCursor(cell: [number, number] | null): void {
+  if (!cell || !props.editor.showCollider.value || spacePressed.value) {
+    colliderCursor.value = ''
+    return
+  }
+  const handle =
+    colliderDrag?.handle ??
+    colliderHandleAt(props.editor.doc.value.collider, cell[0], cell[1])
+  colliderCursor.value = handle ? HANDLE_CURSOR[handle] : ''
+}
 
 const isLocked = computed(
   () => props.editor.lockedLayers.value[props.editor.activeLayer.value]
@@ -103,6 +139,26 @@ function onPointerDown(event: PointerEvent): void {
   if (tool === 'eyedropper') {
     props.editor.pickColorAt(cell[0], cell[1], activeButton)
     return
+  }
+
+  if (activeButton === 'primary' && props.editor.showCollider.value) {
+    const handle = colliderHandleAt(
+      props.editor.doc.value.collider,
+      cell[0],
+      cell[1]
+    )
+    if (handle) {
+      mode = 'drag-collider'
+      colliderDrag = {
+        handle,
+        origin: { ...props.editor.doc.value.collider },
+        start: cell,
+        pushed: false
+      }
+      syncColliderCursor(cell)
+      draw()
+      return
+    }
   }
 
   if (tool === 'wand') {
@@ -165,6 +221,30 @@ function onPointerMove(event: PointerEvent): void {
     hoverCell.value[1] !== cell[1]
   hoverCell.value = cell
   dragShift = event.shiftKey
+  syncColliderCursor(cell)
+
+  if (mode === 'drag-collider' && colliderDrag) {
+    const dx = cell[0] - colliderDrag.start[0]
+    const dy = cell[1] - colliderDrag.start[1]
+    const next = dragCollider(
+      colliderDrag.origin,
+      colliderDrag.handle,
+      dx,
+      dy
+    )
+    const current = props.editor.doc.value.collider
+    if (
+      next.x !== current.x ||
+      next.y !== current.y ||
+      next.width !== current.width ||
+      next.height !== current.height
+    ) {
+      props.editor.setCollider(next, !colliderDrag.pushed)
+      colliderDrag.pushed = true
+    }
+    draw()
+    return
+  }
 
   if (mode === 'idle') {
     if (changedHover) draw()
@@ -211,6 +291,12 @@ function onPointerUp(event: PointerEvent): void {
   lastCell = null
   dragStart = null
   dragCurrent = null
+  colliderDrag = null
+
+  if (currentMode === 'drag-collider') {
+    draw()
+    return
+  }
 
   if (currentMode === 'marquee' && start && end) {
     if (start[0] === end[0] && start[1] === end[1] && !wasShift) {
@@ -243,6 +329,7 @@ function onPointerUp(event: PointerEvent): void {
 
 function onPointerLeave(): void {
   hoverCell.value = null
+  syncColliderCursor(null)
   if (mode === 'idle') draw()
 }
 
@@ -330,6 +417,7 @@ onUnmounted(() => {
           :width="CANVAS_PX"
           :height="CANVAS_PX"
           class="pixel-canvas"
+          :style="colliderCursor && !spacePressed && !isPanning ? { cursor: colliderCursor } : undefined"
           @contextmenu.prevent
           @pointerdown="onPointerDown"
           @pointermove="onPointerMove"

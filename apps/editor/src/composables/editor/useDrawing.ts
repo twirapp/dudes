@@ -350,6 +350,7 @@ export function useDrawing(
     const scratchDoc: SpriteDocument = {
       name: '',
       colors: ctx.doc.value.colors,
+      collider: ctx.doc.value.collider,
       layers: {
         body: [scratchFrame],
         eyes: [scratchFrame],

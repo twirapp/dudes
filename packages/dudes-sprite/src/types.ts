@@ -15,11 +15,20 @@ export interface FrameTagDef {
   duration: number
 }
 
+export interface ColliderBox {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
 export interface SpriteDocument {
   name: string
   colors: Colors
   /** Each layer has exactly FRAME_COUNT frames, each a 32*32*4 RGBA buffer. */
   layers: Record<Layer, Uint8Array[]>
+  /** Physics box in sprite pixels. Feet sit on `y + height - 1`. */
+  collider: ColliderBox
 }
 
 export type ValidationIssueCode =
@@ -40,6 +49,8 @@ export interface DudeManifest {
   name: string
   layers: Partial<Record<Layer, string>>
   colors: Colors
+  /** Omitted in older packages; readers fall back to the default dude box. */
+  collider?: ColliderBox
 }
 
 export type LayerVisibility = Partial<Record<Layer, boolean>>

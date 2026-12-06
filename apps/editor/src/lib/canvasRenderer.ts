@@ -1,5 +1,4 @@
 import {
-  COLLIDER,
   createFrame,
   drawEllipse,
   drawLine,
@@ -25,7 +24,14 @@ export const CANVAS_SCALE = 12
 export const CANVAS_PX = FRAME_SIZE * CANVAS_SCALE
 
 export interface CanvasOverlayState {
-  mode: 'idle' | 'paint' | 'shape' | 'marquee' | 'drag-floating' | 'drag-cel'
+  mode:
+    | 'idle'
+    | 'paint'
+    | 'shape'
+    | 'marquee'
+    | 'drag-floating'
+    | 'drag-cel'
+    | 'drag-collider'
   activeButton: 'primary' | 'secondary'
   dragStart: [number, number] | null
   dragCurrent: [number, number] | null
@@ -125,6 +131,7 @@ export function createCanvasRenderer() {
     const scratchDoc = {
       name: '',
       colors: editor.doc.value.colors,
+      collider: editor.doc.value.collider,
       layers: {
         body: [scratchFrame],
         eyes: [scratchFrame],
@@ -278,16 +285,19 @@ export function createCanvasRenderer() {
     context.restore()
   }
 
-  function drawColliderGuide(context: CanvasRenderingContext2D): void {
+  function drawColliderGuide(
+    context: CanvasRenderingContext2D,
+    box: { x: number; y: number; width: number; height: number }
+  ): void {
     context.save()
     context.strokeStyle = 'rgba(56, 189, 248, 0.85)'
     context.fillStyle = 'rgba(56, 189, 248, 0.08)'
     context.lineWidth = 1.5
     context.setLineDash([4, 3])
-    const cx = COLLIDER.x * CANVAS_SCALE
-    const cy = COLLIDER.y * CANVAS_SCALE
-    const cw = COLLIDER.width * CANVAS_SCALE
-    const ch = COLLIDER.height * CANVAS_SCALE
+    const cx = box.x * CANVAS_SCALE
+    const cy = box.y * CANVAS_SCALE
+    const cw = box.width * CANVAS_SCALE
+    const ch = box.height * CANVAS_SCALE
     context.fillRect(cx, cy, cw, ch)
     context.strokeRect(cx + 0.5, cy + 0.5, cw - 1, ch - 1)
     context.restore()
@@ -408,7 +418,9 @@ export function createCanvasRenderer() {
     }
 
     drawSymmetryAxes(context, editor)
-    if (editor.showCollider.value) drawColliderGuide(context)
+    if (editor.showCollider.value) {
+      drawColliderGuide(context, editor.doc.value.collider)
+    }
 
     if (overlay.mode === 'marquee' && overlay.dragStart && overlay.dragCurrent) {
       const left = Math.min(overlay.dragStart[0], overlay.dragCurrent[0])

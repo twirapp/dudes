@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 
 import {
   cloneDocument,
+  COLLIDER,
   createDocument,
   getPixel,
   rgba,
@@ -22,6 +23,12 @@ it('creates a document with the engine shape', () => {
   expect(doc.layers.body).toHaveLength(9)
   expect(doc.layers.body[0]).toHaveLength(32 * 32 * 4)
   expect(doc.colors.body).toBe('#969696')
+  expect(doc.collider).toEqual({
+    x: COLLIDER.x,
+    y: COLLIDER.y,
+    width: COLLIDER.width,
+    height: COLLIDER.height
+  })
   expect(getPixel(doc, 'body', 0, 0, 0)).toBe(0)
 })
 
@@ -30,8 +37,17 @@ it('clones deeply', () => {
   const copy = cloneDocument(doc)
   setPixel(copy, 'body', 3, 5, 7, rgba(255, 0, 0))
 
+  copy.collider = { x: 1, y: 2, width: 3, height: 4 }
+
   expect(getPixel(copy, 'body', 3, 5, 7)).toBe(0xff0000ff)
   expect(getPixel(doc, 'body', 3, 5, 7)).toBe(0)
+  expect(doc.collider).toEqual({
+    x: COLLIDER.x,
+    y: COLLIDER.y,
+    width: COLLIDER.width,
+    height: COLLIDER.height
+  })
+  expect(copy.collider).toEqual({ x: 1, y: 2, width: 3, height: 4 })
 })
 
 it('rejects out-of-bounds frames and coordinates', () => {

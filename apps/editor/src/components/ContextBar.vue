@@ -10,6 +10,12 @@ import type { Editor } from '../composables/useEditor.js'
 
 const props = defineProps<{ editor: Editor }>()
 
+const colliderLabel = computed(() => {
+  props.editor.revision.value
+  const box = props.editor.doc.value.collider
+  return `${box.x},${box.y} ${box.width}×${box.height}`
+})
+
 const showBrushSize = computed(() =>
   ['brush', 'eraser', 'shading'].includes(props.editor.tool.value)
 )
@@ -162,10 +168,11 @@ const hasSelection = computed(() => Boolean(props.editor.selectionMask.value))
         type="button"
         class="ctx-btn"
         :class="{ active: props.editor.showCollider.value }"
-        title="Toggle Twir collider guide (8,3 16×22)"
+        :title="`Drag the box to move it, edges to resize (${colliderLabel})`"
+        aria-label="Collider"
         @click="props.editor.showCollider.value = !props.editor.showCollider.value"
       >
-        Collider
+        Collider {{ colliderLabel }}
       </button>
       <span class="ctx-divider" />
       <button

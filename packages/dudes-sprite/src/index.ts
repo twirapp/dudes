@@ -1,4 +1,5 @@
 export * from './constants.js'
+export * from './collider.js'
 export * from './types.js'
 export * from './color.js'
 export * from './document.js'

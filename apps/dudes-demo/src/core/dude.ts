@@ -52,7 +52,7 @@ export class Dude {
     await this.spriteLoader.loadSprite(this.config.sprite)
 
     this.scale = this.settings.settings.dude.scale
-    this.view.y = -(Collider.Y + Collider.Height - SPRITE_SIZE / 2) * this.scale
+    this.view.y = -this.feetOffset()
     this.view.x =
       Math.random() * (this.canvas.clientWidth - SPRITE_SIZE * this.scale) +
       (SPRITE_SIZE / 2) * this.scale
@@ -96,12 +96,41 @@ export class Dude {
 
   update(): void {
     const x = this.canvas.clientWidth / 2
-    const y =
-      this.canvas.clientHeight -
-      (Collider.Y + Collider.Height - SPRITE_SIZE / 2) * this.scale
+    const y = this.canvas.clientHeight - this.feetOffset()
 
     this.view.position.set(x, y)
     this.sprite?.update((DELTA_TIME / ROUND) * 60)
+  }
+
+  private colliderBox(): { x: number; y: number; width: number; height: number } {
+    const box = this.config.sprite.collider
+    if (
+      box &&
+      Number.isInteger(box.x) &&
+      Number.isInteger(box.y) &&
+      Number.isInteger(box.width) &&
+      Number.isInteger(box.height) &&
+      box.x >= 0 &&
+      box.y >= 0 &&
+      box.width >= 1 &&
+      box.height >= 1 &&
+      box.x + box.width <= SPRITE_SIZE &&
+      box.y + box.height <= SPRITE_SIZE
+    ) {
+      return box
+    }
+
+    return {
+      x: Collider.X,
+      y: Collider.Y,
+      width: Collider.Width,
+      height: Collider.Height
+    }
+  }
+
+  private feetOffset(): number {
+    const box = this.colliderBox()
+    return (box.y + box.height - SPRITE_SIZE / 2) * this.scale
   }
 
   updateColor(layer: DudesLayer, color: string): void {

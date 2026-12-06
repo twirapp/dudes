@@ -97,7 +97,7 @@ export class Dude {
     this.currentLifeTime = this.settings.settings.dude.maxLifeTime
     this.scale = this.settings.settings.dude.scale
 
-    this.view.y = -(Collider.Y + Collider.Height - SPRITE_SIZE / 2) * this.scale
+    this.view.y = -this.feetOffset()
     this.view.x =
       Math.random() * (this.viewport().width - SPRITE_SIZE * this.scale) +
       (SPRITE_SIZE / 2) * this.scale
@@ -251,17 +251,11 @@ export class Dude {
     }
 
     const viewport = this.viewport()
-    if (
-      newPosition.y +
-        (Collider.Y + Collider.Height - SPRITE_SIZE / 2) * this.scale >
-      viewport.height
-    ) {
+    if (newPosition.y + this.feetOffset() > viewport.height) {
       this.velocity.y = 0
       this.velocity.x = 0
 
-      newPosition.y =
-        viewport.height -
-        (Collider.Y + Collider.Height - SPRITE_SIZE / 2) * this.scale
+      newPosition.y = viewport.height - this.feetOffset()
 
       if (this.currentFrameTag === DudesFrameTags.fall) {
         this.playAnimation(DudesFrameTags.land)
@@ -279,24 +273,27 @@ export class Dude {
     }
 
     const width = viewport.width
-    const isCollidingMore =
-      this.view.x + (Collider.Width / 2) * this.scale >= width
-    const isCollidingLess = this.view.x - (Collider.Width / 2) * this.scale <= 0
+    const right = this.edgeOffset('right')
+    const left = this.edgeOffset('left')
+    const isCollidingMore = this.view.x + right >= width
+    const isCollidingLess = this.view.x + left <= 0
 
     if (this.isGrowing) {
       if (this.scale <= this.settings.settings.dude.growMaxScale) {
         this.updateScale(0.1)
 
-        const rightBound = this.view.x + (Collider.Width / 2) * this.scale
-        const leftBound = this.view.x - (Collider.Width / 2) * this.scale
+        const grownRight = this.edgeOffset('right')
+        const grownLeft = this.edgeOffset('left')
+        const rightBound = this.view.x + grownRight
+        const leftBound = this.view.x + grownLeft
 
         if (rightBound >= width) {
-          this.view.x = width - (Collider.Width / 2) * this.scale
+          this.view.x = width - grownRight
           this.updateDirection(Direction.Left)
         }
 
         if (leftBound <= 0) {
-          this.view.x = (Collider.Width / 2) * this.scale
+          this.view.x = -grownLeft
           this.updateDirection(Direction.Right)
         }
       }
@@ -361,6 +358,43 @@ export class Dude {
       this.nameBox.view.position.y - this.nameBox.view.height - 2 * this.scale
 
     this.nameBox.update(this.scale)
+  }
+
+  private colliderBox(): { x: number; y: number; width: number; height: number } {
+    const box = this.config.sprite.collider
+    if (
+      box &&
+      Number.isInteger(box.x) &&
+      Number.isInteger(box.y) &&
+      Number.isInteger(box.width) &&
+      Number.isInteger(box.height) &&
+      box.x >= 0 &&
+      box.y >= 0 &&
+      box.width >= 1 &&
+      box.height >= 1 &&
+      box.x + box.width <= SPRITE_SIZE &&
+      box.y + box.height <= SPRITE_SIZE
+    ) {
+      return box
+    }
+
+    return {
+      x: Collider.X,
+      y: Collider.Y,
+      width: Collider.Width,
+      height: Collider.Height
+    }
+  }
+
+  private feetOffset(): number {
+    const box = this.colliderBox()
+    return (box.y + box.height - SPRITE_SIZE / 2) * this.scale
+  }
+
+  private edgeOffset(edge: 'left' | 'right'): number {
+    const box = this.colliderBox()
+    const local = edge === 'left' ? box.x : box.x + box.width
+    return (local - SPRITE_SIZE / 2) * this.scale
   }
 
   updateDirection(direction?: number): void {
