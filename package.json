@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "turbo dev --filter=./apps/*",
-    "build": "turbo build --filter=./apps/*",
+    "build": "turbo build",
     "test": "turbo test",
     "type-check": "turbo type-check",
     "format": "prettier --write \"**/*.{js,ts,json}\"",

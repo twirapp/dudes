@@ -7,5 +7,5 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@dudes/playground"]
+  "ignore": ["@dudes/playground", "@dudes/editor", "@twirapp/dudes-mcp"]
 }

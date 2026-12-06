@@ -14,7 +14,9 @@
       "persistent": true
     },
     "test": {
-      "dependsOn": [],
+      "dependsOn": [
+        "^build"
+      ],
       "outputs": [],
       "inputs": [
         "tests/**",
@@ -24,7 +26,9 @@
       ]
     },
     "type-check": {
-      "dependsOn": [],
+      "dependsOn": [
+        "^build"
+      ],
       "inputs": [
         "src/**",
         "tests/**",
