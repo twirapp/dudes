@@ -17,10 +17,10 @@ it('loops run frames with horizontal flip for walk-left and normal for walk-righ
 
 it('animates a full jump-fall-land arc for jump-loop', () => {
   const start = resolvePreviewState('jump-loop', 0, 8)
-  const rising = resolvePreviewState('jump-loop', 250, 8)
-  const apex = resolvePreviewState('jump-loop', 415, 8)
-  const falling = resolvePreviewState('jump-loop', 560, 8)
-  const land = resolvePreviewState('jump-loop', 800, 8)
+  const rising = resolvePreviewState('jump-loop', 450, 8)
+  const apex = resolvePreviewState('jump-loop', 760, 8)
+  const falling = resolvePreviewState('jump-loop', 1050, 8)
+  const land = resolvePreviewState('jump-loop', 1400, 8)
 
   expect(start).toMatchObject({ frame: 0, offsetY: 0 })
   expect(rising.frame).toBe(3)

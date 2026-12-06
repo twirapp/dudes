@@ -51,18 +51,18 @@ export function resolvePreviewState(
   }
 
   if (mode === 'jump-loop') {
-    // Full cycle scales gently with FPS (at default 8 fps -> ~900ms per jump cycle)
-    const cycleMs = Math.max(400, (900 * 8) / safeFps)
+    // Full cycle scales gently with FPS (at default 8 fps -> ~1600ms per jump cycle)
+    const cycleMs = Math.max(700, (1600 * 8) / safeFps)
     const t = (((elapsedMs % cycleMs) + cycleMs) % cycleMs) / cycleMs
 
-    // 0.00..0.14: idle anticipation on ground
-    if (t < 0.14) {
+    // 0.00..0.15: idle anticipation on ground
+    if (t < 0.15) {
       return { frame: 0, flipX: false, offsetY: 0, groundOffsetX: 0 }
     }
 
-    // 0.14..0.78: airborne parabolic arc (first half = jump frame 3, second half = fall frame 4)
-    if (t < 0.78) {
-      const airT = (t - 0.14) / (0.78 - 0.14)
+    // 0.15..0.80: airborne parabolic arc (first half = jump frame 3, second half = fall frame 4)
+    if (t < 0.8) {
+      const airT = (t - 0.15) / (0.8 - 0.15)
       const height = 4 * airT * (1 - airT) * JUMP_APEX_PX
       return {
         frame: airT < 0.5 ? 3 : 4,
@@ -72,7 +72,7 @@ export function resolvePreviewState(
       }
     }
 
-    // 0.78..1.00: landing crouch (land frame 5)
+    // 0.80..1.00: landing crouch (land frame 5)
     return { frame: 5, flipX: false, offsetY: 0, groundOffsetX: 0 }
   }
 
