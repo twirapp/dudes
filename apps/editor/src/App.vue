@@ -129,16 +129,53 @@ function onKeydown(event: KeyboardEvent): void {
     return
   }
 
-  if (event.key === 'b' || event.key === 'B') editor.setTool('brush')
-  if (event.key === 'e' || event.key === 'E') editor.setTool('eraser')
-  if (event.key === 'f' || event.key === 'F') editor.setTool('fill')
-  if (event.key === 'i' || event.key === 'I') editor.setTool('eyedropper')
+  const key = event.key.toLowerCase()
 
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
-    event.preventDefault()
-    if (event.shiftKey) editor.redo()
-    else editor.undo()
+  if (event.ctrlKey || event.metaKey) {
+    if (key === 'z') {
+      event.preventDefault()
+      if (event.shiftKey) editor.redo()
+      else editor.undo()
+      return
+    }
+    if (key === 'c') {
+      event.preventDefault()
+      editor.copyActiveFrame()
+      return
+    }
+    if (key === 'v') {
+      event.preventDefault()
+      editor.pasteActiveFrame()
+      return
+    }
+    return
   }
+
+  if (event.altKey) {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      editor.shiftActiveFrame(-1, 0)
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      editor.shiftActiveFrame(1, 0)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      editor.shiftActiveFrame(0, -1)
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      editor.shiftActiveFrame(0, 1)
+    }
+    return
+  }
+
+  if (key === 'b') editor.setTool('brush')
+  if (key === 'e') editor.setTool('eraser')
+  if (key === 'f') editor.setTool('fill')
+  if (key === 'i') editor.setTool('eyedropper')
+  if (key === 'l') editor.setTool('line')
+  if (key === 'r') editor.setTool('rect')
+  if (key === 'o') editor.setTool('ellipse')
+  if (key === 'g') editor.showGrid.value = !editor.showGrid.value
 }
 
 onMounted(() => {

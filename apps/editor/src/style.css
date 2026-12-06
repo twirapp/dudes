@@ -126,7 +126,7 @@ button {
 
 .workspace {
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr) 220px;
+  grid-template-columns: 210px minmax(0, 1fr) 236px;
   gap: 16px;
   flex: 1;
   min-height: 0;
@@ -142,7 +142,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  overflow: visible;
+  overflow: auto;
 }
 
 .stage {
@@ -154,7 +154,7 @@ button {
   min-height: 0;
 }
 
-.stage .canvas-frame {
+.stage .canvas-shell {
   flex: 0 1 auto;
 }
 

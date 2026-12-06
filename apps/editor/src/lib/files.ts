@@ -1,9 +1,10 @@
 import {
   buildPackage,
+  layerToStrip,
   readPackage,
   validateDocument
 } from '@twirapp/dudes-sprite'
-import type { SpriteDocument } from '@twirapp/dudes-sprite'
+import type { Layer, SpriteDocument } from '@twirapp/dudes-sprite'
 
 export function assertExportable(doc: SpriteDocument): void {
   const errors = validateDocument(doc).filter(
@@ -19,6 +20,13 @@ export function exportPackageBytes(doc: SpriteDocument): Uint8Array {
   return buildPackage(doc)
 }
 
+export function exportLayerStripBytes(
+  doc: SpriteDocument,
+  layer: Layer
+): Uint8Array {
+  return layerToStrip(doc, layer)
+}
+
 export async function importPackageBytes(
   bytes: Uint8Array
 ): Promise<SpriteDocument> {
@@ -27,8 +35,12 @@ export async function importPackageBytes(
   return doc
 }
 
-export function downloadBytes(bytes: Uint8Array, filename: string): void {
-  const blob = new Blob([bytes], { type: 'application/zip' })
+export function downloadBytes(
+  bytes: Uint8Array,
+  filename: string,
+  mimeType = 'application/zip'
+): void {
+  const blob = new Blob([bytes], { type: mimeType })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

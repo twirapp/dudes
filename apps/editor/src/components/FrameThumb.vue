@@ -16,7 +16,12 @@ function draw(): void {
 
   const image = new ImageData(
     new Uint8ClampedArray(
-      renderFrame(props.editor.doc.value, props.frame)
+      renderFrame(
+        props.editor.doc.value,
+        props.frame,
+        props.editor.doc.value.colors,
+        props.editor.visibleLayers.value
+      )
     ),
     32,
     32

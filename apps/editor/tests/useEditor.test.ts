@@ -3,6 +3,7 @@ import { beforeEach, expect, it } from 'vitest'
 import {
   createDocument,
   getPixel,
+  layerToStrip,
   parseHexColor,
   setPixel
 } from '@twirapp/dudes-sprite'
@@ -141,4 +142,64 @@ it('marks a colored body as an error', () => {
   expect(editor.issues.value).toContainEqual(
     expect.objectContaining({ code: 'body-not-grayscale' })
   )
+})
+
+it('draws line, rect, and ellipse shapes with undo support', () => {
+  editor.setColor('#FFFFFF')
+  editor.shapeFilled.value = false
+  editor.paintShape('rect', 2, 2, 5, 5)
+
+  expect(getPixel(editor.doc.value, 'body', 0, 2, 2)).toBe(parseHexColor('#FFFFFF'))
+  expect(getPixel(editor.doc.value, 'body', 0, 3, 3)).toBe(0)
+
+  editor.undo()
+  expect(getPixel(editor.doc.value, 'body', 0, 2, 2)).toBe(0)
+})
+
+it('supports quick erase, layer visibility, and layer tint color', () => {
+  editor.setColor('#FFFFFF')
+  editor.beginStroke()
+  editor.paint(4, 4)
+  editor.endStroke()
+
+  editor.beginStroke()
+  editor.erase(4, 4)
+  editor.endStroke()
+  expect(getPixel(editor.doc.value, 'body', 0, 4, 4)).toBe(0)
+
+  editor.toggleLayerVisibility('eyes')
+  expect(editor.visibleLayers.value.eyes).toBe(false)
+
+  editor.setLayerColor('body', '#336699')
+  expect(editor.doc.value.colors.body).toBe('#336699')
+  editor.undo()
+  expect(editor.doc.value.colors.body).toBe('#969696')
+})
+
+it('shifts, mirrors, copies, pastes, clears, and imports a layer strip', () => {
+  editor.setColor('#FFFFFF')
+  editor.beginStroke()
+  editor.paint(1, 1)
+  editor.endStroke()
+
+  editor.shiftActiveFrame(1, 2)
+  expect(getPixel(editor.doc.value, 'body', 0, 2, 3)).toBe(parseHexColor('#FFFFFF'))
+  expect(getPixel(editor.doc.value, 'body', 0, 1, 1)).toBe(0)
+
+  editor.mirrorActiveFrame('horizontal')
+  expect(getPixel(editor.doc.value, 'body', 0, 29, 3)).toBe(parseHexColor('#FFFFFF'))
+
+  editor.copyActiveFrame()
+  editor.setFrame(4)
+  expect(editor.pasteActiveFrame()).toBe(true)
+  expect(getPixel(editor.doc.value, 'body', 4, 29, 3)).toBe(parseHexColor('#FFFFFF'))
+
+  editor.clearActiveLayerFrame()
+  expect(getPixel(editor.doc.value, 'body', 4, 29, 3)).toBe(0)
+
+  const sourceDoc = createDocument('Source')
+  setPixel(sourceDoc, 'hat', 2, 7, 8, parseHexColor('#FF0000'))
+  editor.setLayer('hat')
+  editor.importActiveLayerStrip(layerToStrip(sourceDoc, 'hat'))
+  expect(getPixel(editor.doc.value, 'hat', 2, 7, 8)).toBe(parseHexColor('#FF0000'))
 })
