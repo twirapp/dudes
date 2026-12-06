@@ -66,8 +66,12 @@ function onTintInput(layer: Layer, event: Event): void {
 
 function selectTag(tag: FrameTag, firstFrame: number): void {
   props.editor.setFrame(firstFrame)
-  props.editor.previewMode.value =
-    props.editor.previewMode.value === tag ? 'all' : tag
+  if (props.editor.previewMode.value === tag) {
+    props.editor.previewMode.value = 'all'
+    return
+  }
+  props.editor.previewMode.value = tag
+  props.editor.isPlaying.value = true
 }
 
 function exportActiveStrip(): void {
@@ -220,10 +224,15 @@ async function importActiveStrip(event: Event): Promise<void> {
             gridColumn: `${tag.from + 2} / ${tag.to + 3}`,
             '--tag-color': tagColors[tag.name]
           }"
-          :title="`Loop ${tag.name} (${tag.from}–${tag.to})`"
+          :title="
+            props.editor.previewMode.value === tag.name
+              ? `Снять фильтр «${tag.name}» и вернуть все кадры в превью`
+              : `Проигрывать в превью только «${tag.name}» (кадры ${tag.from}–${tag.to})`
+          "
           @click="selectTag(tag.name, tag.from)"
         >
-          {{ tag.name }}
+          <span>{{ tag.name }}</span>
+          <span v-if="props.editor.previewMode.value === tag.name" class="tag-loop" aria-hidden="true">↻</span>
         </button>
 
         <!-- Row 2: Composite Frame Thumbnails -->
@@ -409,22 +418,34 @@ async function importActiveStrip(event: Event): Promise<void> {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   height: 24px;
   border: 1px solid color-mix(in srgb, var(--tag-color) 45%, transparent);
   border-bottom: 2px solid var(--tag-color);
   border-radius: 4px 4px 0 0;
-  background: color-mix(in srgb, var(--tag-color) 14%, transparent);
+  background: color-mix(in srgb, var(--tag-color) 16%, transparent);
   color: var(--text);
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.tag-bracket:hover {
+  background: color-mix(in srgb, var(--tag-color) 28%, transparent);
+  border-color: var(--tag-color);
 }
 
 .tag-bracket.selected {
-  background: color-mix(in srgb, var(--tag-color) 30%, transparent);
+  background: color-mix(in srgb, var(--tag-color) 36%, transparent);
   box-shadow: inset 0 0 0 1px var(--tag-color);
+}
+
+.tag-loop {
+  font-size: 11px;
+  opacity: 0.9;
 }
 
 .frame-head {
