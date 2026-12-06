@@ -1,4 +1,4 @@
-import type { Colors, Layer } from '../types.js'
+import type { ColliderBox, Colors, Layer } from '../types.js'
 
 export const MAX_RECIPE_OPS = 2000
 
@@ -93,6 +93,7 @@ export interface SpriteRecipe {
   version: 1
   name?: string
   colors?: Partial<Colors>
+  collider?: ColliderBox
   palette?: Record<string, string>
   ops: SpriteRecipeOp[]
 }

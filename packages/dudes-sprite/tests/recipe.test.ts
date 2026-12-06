@@ -120,6 +120,34 @@ describe('SpriteRecipe', () => {
     ).toThrow()
   })
 
+  it('parses, applies, round-trips, and validates custom colliders', () => {
+    const custom = { x: 7, y: 4, width: 25, height: 21 }
+    const parsed = parseRecipe({
+      version: 1,
+      name: 'Nyan',
+      collider: custom,
+      palette: { G: '#969696' },
+      ops: [{ op: 'pixel', layer: 'body', frame: 0, x: 10, y: 10, color: 'G' }]
+    })
+
+    const doc = documentFromRecipe(parsed)
+    expect(doc.collider).toEqual(custom)
+
+    const serialized = documentToRecipe(doc)
+    expect(serialized.collider).toEqual(custom)
+
+    const defaultDoc = createDocument('Standard')
+    expect(documentToRecipe(defaultDoc).collider).toBeUndefined()
+
+    expect(() =>
+      parseRecipe({
+        version: 1,
+        collider: { x: 20, y: 4, width: 20, height: 10 },
+        ops: []
+      })
+    ).toThrow(/recipe\.collider must fit inside/)
+  })
+
   it('exports a non-empty AI guide', () => {
     expect(SPRITE_RECIPE_GUIDE).toContain('"version": 1')
     expect(SPRITE_RECIPE_GUIDE).toContain('grayscale')

@@ -1,7 +1,7 @@
 import { parseHexColor, TRANSPARENT } from '../color.js'
 import { FRAME_SIZE, LAYERS } from '../constants.js'
 import { assertFrame } from '../document.js'
-import type { Colors, Layer, Rgba } from '../types.js'
+import type { ColliderBox, Colors, Layer, Rgba } from '../types.js'
 import {
   MAX_RECIPE_OPS,
   type SpriteRecipe,
@@ -304,6 +304,30 @@ export function parseRecipe(input: string | unknown): SpriteRecipe {
     }
   }
 
+  let collider: ColliderBox | undefined
+  if (raw.collider !== undefined) {
+    if (!isRecord(raw.collider)) {
+      throw new TypeError('recipe.collider must be an object')
+    }
+    const x = assertInt(raw.collider.x, 'recipe.collider.x')
+    const y = assertInt(raw.collider.y, 'recipe.collider.y')
+    const width = assertInt(raw.collider.width, 'recipe.collider.width')
+    const height = assertInt(raw.collider.height, 'recipe.collider.height')
+    if (
+      x < 0 ||
+      y < 0 ||
+      width < 1 ||
+      height < 1 ||
+      x + width > FRAME_SIZE ||
+      y + height > FRAME_SIZE
+    ) {
+      throw new RangeError(
+        `recipe.collider must fit inside ${FRAME_SIZE}×${FRAME_SIZE} with positive width and height`
+      )
+    }
+    collider = { x, y, width, height }
+  }
+
   const palette = parsePaletteMap(raw.palette, 'recipe.palette')
 
   if (!Array.isArray(raw.ops)) {
@@ -319,6 +343,7 @@ export function parseRecipe(input: string | unknown): SpriteRecipe {
     version: 1,
     ...(name ? { name } : {}),
     ...(colors ? { colors } : {}),
+    ...(collider ? { collider } : {}),
     ...(palette ? { palette } : {}),
     ops
   }

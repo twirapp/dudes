@@ -1,3 +1,4 @@
+import { parseCollider } from '../collider.js'
 import { parseHexColor } from '../color.js'
 import {
   assertFrame,
@@ -30,6 +31,9 @@ import type { SpriteRecipe } from './types.js'
 export function applyRecipe(doc: SpriteDocument, recipe: SpriteRecipe): void {
   if (recipe.name) {
     doc.name = recipe.name
+  }
+  if (recipe.collider) {
+    doc.collider = parseCollider(recipe.collider)
   }
   if (recipe.colors) {
     for (const [layer, color] of Object.entries(recipe.colors)) {

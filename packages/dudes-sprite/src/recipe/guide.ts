@@ -10,6 +10,7 @@ export const SPRITE_RECIPE_GUIDE = [
   '- Other layers (eyes, mouth, hat, cosmetics) may use any #RRGGBB colors.',
   '- Use opaque pixels (#RRGGBB) or "transparent" to erase; avoid partial alpha.',
   '- Draw frame 0 first, then use copy_frame + shift_frame/grid edits for frames 1..8.',
+  '- Optional "collider": { "x", "y", "width", "height" } (inside 32×32) overrides the default physics box when the sprite is wider/taller than normal.',
   '',
   'Return ONLY valid JSON matching SpriteRecipe v1:',
   '{',

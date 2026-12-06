@@ -1,3 +1,4 @@
+import { colliderEquals, defaultCollider } from '../collider.js'
 import { formatHexColor } from '../color.js'
 import { FRAME_COUNT, FRAME_SIZE, LAYERS } from '../constants.js'
 import { readPixel } from '../document.js'
@@ -83,10 +84,13 @@ export function documentToRecipe(doc: SpriteDocument): SpriteRecipe {
     }
   }
 
+  const hasCustomCollider = !colliderEquals(doc.collider, defaultCollider())
+
   return {
     version: 1,
     name: doc.name,
     colors: { ...doc.colors },
+    ...(hasCustomCollider ? { collider: { ...doc.collider } } : {}),
     ...(Object.keys(palette).length > 0 ? { palette } : {}),
     ops
   }
