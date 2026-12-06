@@ -1,0 +1,12 @@
+html,
+body,
+#app {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: #0b0c10;
+  color: #f1f2f7;
+}

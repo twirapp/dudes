@@ -1,4 +1,4 @@
-import { AnimatedSprite, SCALE_MODES } from 'pixi.js'
+import { AnimatedSprite } from 'pixi.js'
 import type { FrameObject } from 'pixi.js'
 
 import type { SpriteLoader } from './sprite-loader.js'
@@ -62,8 +62,8 @@ export class TextureProvider {
   ): AnimatedSprite {
     const texture = textures[spriteType]
     const sprite = new AnimatedSprite(texture, false)
-    sprite.texture.baseTexture.scaleMode = SCALE_MODES.NEAREST
-    sprite.name = spriteType
+    sprite.texture.source.scaleMode = 'nearest'
+    sprite.label = spriteType
     return sprite
   }
 

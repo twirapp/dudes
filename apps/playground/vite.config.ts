@@ -1,15 +1,14 @@
 import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
-import autoprefixer from 'autoprefixer'
 import { defineConfig } from 'vite'
 import { createMpaPlugin } from 'vite-plugin-virtual-mpa'
-
-import tailwind from 'tailwindcss'
 
 export default defineConfig({
   base: './',
   plugins: [
     vue(),
+    tailwindcss(),
     createMpaPlugin({
       htmlMinify: true,
       pages: [
@@ -19,14 +18,6 @@ export default defineConfig({
           entry: '/src/pages/playground/index.ts',
           data: {
             title: 'Dudes Playground'
-          }
-        },
-        {
-          name: 'sprite-builder',
-          filename: 'sprite-builder.html',
-          entry: '/src/pages/sprite-builder/index.ts',
-          data: {
-            title: 'Dudes Sprite Builder'
           }
         },
         {
@@ -49,11 +40,6 @@ export default defineConfig({
     })
 
   ],
-  css: {
-    postcss: {
-      plugins: [tailwind(), autoprefixer()]
-    }
-  },
   resolve: {
     alias: [
       {

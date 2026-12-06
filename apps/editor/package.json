@@ -1,0 +1,47 @@
+{
+  "name": "@twirapp/dudes-editor",
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist",
+    "public/templates"
+  ],
+  "main": "./dist/dudes-editor.js",
+  "types": "./dist/embed.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/embed.d.ts",
+      "import": "./dist/dudes-editor.js"
+    },
+    "./style.css": "./dist/dudes-editor.css",
+    "./templates/*": "./public/templates/*"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --config vite.lib.config.ts && pnpm types",
+    "build:app": "vue-tsc --noEmit && vite build --outDir dist-app",
+    "types": "vue-tsc -p tsconfig.lib.json",
+    "templates": "tsx scripts/build-templates.ts",
+    "test": "vitest run",
+    "type-check": "vue-tsc --noEmit"
+  },
+  "peerDependencies": {
+    "vue": ">=3.4.0"
+  },
+  "dependencies": {
+    "@twirapp/dudes-sprite": "workspace:*",
+    "idb-keyval": "catalog:"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "catalog:",
+    "@types/node": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "unplugin-icons": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "vue": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

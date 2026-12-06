@@ -14,6 +14,30 @@ type EmoteSprite = Sprite | AnimatedGIF
 
 const emotesCache = new Map<string, EmoteSprite>()
 
+function isGif(buffer: ArrayBuffer): boolean {
+  if (buffer.byteLength < 6) return false
+  const header = String.fromCharCode(...new Uint8Array(buffer, 0, 6))
+  return header === 'GIF87a' || header === 'GIF89a'
+}
+
+function cloneEmote(emote: EmoteSprite): EmoteSprite {
+  if (emote instanceof AnimatedGIF) return emote.clone()
+  return new Sprite(Texture.from(emote.texture.source))
+}
+
+async function spriteFromBuffer(
+  buffer: ArrayBuffer,
+  contentType: string | null
+): Promise<Sprite> {
+  const mime = contentType?.split(';')[0]?.trim().toLowerCase()
+  const blob = new Blob(
+    [buffer],
+    mime?.startsWith('image/') ? { type: mime } : undefined
+  )
+  const bitmap = await createImageBitmap(blob)
+  return new Sprite(Texture.from(bitmap))
+}
+
 export class DudeEmoteSpitter {
   readonly view = new Container()
 
@@ -40,24 +64,30 @@ export class DudeEmoteSpitter {
 
   private async loadEmote(url: string): Promise<EmoteSprite> {
     const emoteFromCache = emotesCache.get(url)
-    if (emoteFromCache) {
-      if (emoteFromCache instanceof AnimatedGIF) {
-        return emoteFromCache.clone()
-      }
-      return new Sprite(Texture.from(emoteFromCache.texture.baseTexture))
-    }
-
-    if (!url.endsWith('.gif')) {
-      const sprite = Sprite.from(url)
-      emotesCache.set(url, sprite)
-      return new Sprite(Texture.from(sprite.texture.baseTexture))
-    }
+    if (emoteFromCache) return cloneEmote(emoteFromCache)
 
     const response = await fetch(url)
+    if (!response.ok) {
+      throw new Error(`Failed to load emote (${response.status}): ${url}`)
+    }
+
     const buffer = await response.arrayBuffer()
-    const emote = AnimatedGIF.fromBuffer(buffer, { fps: 60 })
-    emotesCache.set(url, emote)
-    return emote.clone()
+    if (isGif(buffer)) {
+      try {
+        const emote = AnimatedGIF.fromBuffer(buffer, { fps: 60 })
+        emotesCache.set(url, emote)
+        return emote.clone()
+      } catch (err) {
+        console.error(err)
+      }
+    }
+
+    const sprite = await spriteFromBuffer(
+      buffer,
+      response.headers.get('content-type')
+    )
+    emotesCache.set(url, sprite)
+    return cloneEmote(sprite)
   }
 
   update(): void {
@@ -66,7 +96,7 @@ export class DudeEmoteSpitter {
       child.scale.x += (DELTA_TIME * SCALE_SPEED) / ROUND
       child.scale.y += (DELTA_TIME * SCALE_SPEED) / ROUND
 
-      if (child.scale.x >= 2) {
+      if (child.scale.x >= 1) {
         child.alpha -= (DELTA_TIME * ALPHA_SPEED) / ROUND
       }
 

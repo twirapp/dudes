@@ -71,7 +71,7 @@ function init() {
     const geometry = geometries[geometries.length * Math.random() | 0];
 
     const material = new THREE.MeshStandardMaterial({
-      color: new THREE.Color().setHSL(Math.random(), 1, 0.75, THREE.SRGBColorSpace),
+      color: new THREE.Color().setHSL(Math.random(), 1, 0.75),
       roughness: 0.5,
       metalness: 0,
       flatShading: true

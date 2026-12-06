@@ -30,4 +30,4 @@ export const ARROW_HALF_WIDTH = ARROW_WIDTH / 2
 // spitter
 export const MOVE_SPEED = 50
 export const ALPHA_SPEED = 1
-export const SCALE_SPEED = 0.5
+export const SCALE_SPEED = 0.25

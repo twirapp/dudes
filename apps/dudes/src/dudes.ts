@@ -1,7 +1,8 @@
-import { Container, Renderer } from 'pixi.js'
+import { Container, WebGLRenderer } from 'pixi.js'
+import type { Renderer } from 'pixi.js'
 
 import { DudeSettings } from './core/dude-settings.js'
-import { Dude } from './core/dude.js'
+import { Dude, type ViewportSize } from './core/dude.js'
 import { RequestAnimationFrame } from './core/raf.js'
 import { SoundsLoader } from './core/sounds-loader.js'
 import { SpriteLoader } from './core/sprite-loader.js'
@@ -29,6 +30,19 @@ export class Dudes {
 
   private dudesMap = new Map<string, Dude>()
   private dudesContainer = new Container()
+  private canvas: HTMLCanvasElement | null = null
+  private resizeObserver: ResizeObserver | null = null
+  private disposed = false
+
+  private viewport = (): ViewportSize => {
+    const parent = this.canvas?.parentElement
+    return parent
+      ? {
+          width: Math.max(1, parent.clientWidth),
+          height: Math.max(1, parent.clientHeight)
+        }
+      : { width: window.innerWidth, height: window.innerHeight }
+  }
 
   constructor(params: DudesParams) {
     this.settings = new DudeSettings()
@@ -46,22 +60,46 @@ export class Dudes {
   }
 
   async init(canvas: HTMLCanvasElement): Promise<void> {
+    this.canvas = canvas
+    canvas.style.display = 'block'
+    canvas.style.width = '100%'
+    canvas.style.height = '100%'
     await this.spriteLoader.init()
     await this.soundsLoader.init()
+    if (this.disposed) return
 
-    this.renderer = new Renderer({
-      width: window.innerWidth,
-      height: window.innerHeight,
+    const { width, height } = this.viewport()
+    const renderer = new WebGLRenderer()
+    await renderer.init({
+      width,
+      height,
       backgroundAlpha: 0,
-      view: canvas,
+      canvas,
       antialias: true
     })
+    if (this.disposed) {
+      renderer.destroy()
+      return
+    }
+    this.renderer = renderer
+
+    if (canvas.parentElement && typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(this.onResize)
+      this.resizeObserver.observe(canvas.parentElement)
+    }
 
     window.addEventListener('resize', this.onResize)
     this.raf.start()
   }
 
   dispose(): void {
+    this.disposed = true
+    this.raf.stop()
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect()
+      this.resizeObserver = null
+    }
+    this.removeAllDudes()
     if (!this.renderer) return
     this.renderer.destroy()
     this.renderer = null
@@ -69,7 +107,8 @@ export class Dudes {
   }
 
   private onResize(): void {
-    this.renderer?.resize(window.innerWidth, window.innerHeight)
+    const { width, height } = this.viewport()
+    this.renderer?.resize(width, height)
   }
 
   private update(): void {
@@ -103,10 +142,15 @@ export class Dudes {
       this.textureProvider,
       this.spriteLoader,
       this.soundsLoader,
-      this.settings
+      this.settings,
+      this.viewport
     )
     dude.onRemove(() => this.removeDude(config.id))
     await dude.init()
+    if (this.disposed) {
+      dude.destroy()
+      return dude
+    }
 
     this.dudesMap.set(config.id, dude)
     this.dudesContainer.addChild(dude.view)
@@ -120,6 +164,7 @@ export class Dudes {
 
     this.dudesMap.delete(dude.config.id)
     this.dudesContainer.removeChild(dude.view)
+    dude.destroy()
 
     // cleanup unused sprites
     const spriteName = dude.config.sprite.name

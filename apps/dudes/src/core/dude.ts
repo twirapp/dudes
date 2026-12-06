@@ -1,5 +1,5 @@
 import { Container } from 'pixi.js'
-import type { IPointData } from 'pixi.js'
+import type { PointData } from 'pixi.js'
 
 import {
   Collider,
@@ -29,6 +29,11 @@ import type {
   TextureProvider
 } from './texture-provider.js'
 
+export interface ViewportSize {
+  width: number
+  height: number
+}
+
 export class Dude {
   readonly view = new Container()
 
@@ -41,7 +46,7 @@ export class Dude {
   private messageBox: DudeMessageBox
   private emoteSpitter: DudeEmoteSpitter
 
-  private velocity: IPointData = {
+  private velocity: PointData = {
     x: 0,
     y: 0
   }
@@ -68,7 +73,11 @@ export class Dude {
     private readonly textureProvider: TextureProvider,
     private readonly spriteLoader: SpriteLoader,
     private readonly soundsLoader: SoundsLoader,
-    private readonly settings: DudeSettings
+    private readonly settings: DudeSettings,
+    private readonly viewport: () => ViewportSize = () => ({
+      width: window.innerWidth,
+      height: window.innerHeight
+    })
   ) {
     this.jump = this.jump.bind(this)
   }
@@ -88,9 +97,9 @@ export class Dude {
     this.currentLifeTime = this.settings.settings.dude.maxLifeTime
     this.scale = this.settings.settings.dude.scale
 
-    this.view.y = -(Collider.Y + Collider.Height - SPRITE_SIZE / 2) * this.scale
+    this.view.y = -this.feetOffset()
     this.view.x =
-      Math.random() * (window.innerWidth - SPRITE_SIZE * this.scale) +
+      Math.random() * (this.viewport().width - SPRITE_SIZE * this.scale) +
       (SPRITE_SIZE / 2) * this.scale
 
     this.nameBox = new DudeNameBox(
@@ -163,13 +172,14 @@ export class Dude {
     frameTag: DudeSpriteFrameTag,
     force = false
   ): Promise<void> {
+    if (this.currentFrameTag === frameTag && !force) return
+
     const dudeSprite = this.textureProvider.getTexture(
       this.config.sprite.name,
       frameTag
     )
     if (!dudeSprite) return
 
-    if (this.currentFrameTag === frameTag && !force) return
     this.currentFrameTag = frameTag
 
     if (this.sprite) {
@@ -240,17 +250,12 @@ export class Dude {
       y: this.view.position.y + (this.velocity.y * DELTA_TIME) / ROUND
     }
 
-    if (
-      newPosition.y +
-        (Collider.Y + Collider.Height - SPRITE_SIZE / 2) * this.scale >
-      window.innerHeight
-    ) {
+    const viewport = this.viewport()
+    if (newPosition.y + this.feetOffset() > viewport.height) {
       this.velocity.y = 0
       this.velocity.x = 0
 
-      newPosition.y =
-        window.innerHeight -
-        (Collider.Y + Collider.Height - SPRITE_SIZE / 2) * this.scale
+      newPosition.y = viewport.height - this.feetOffset()
 
       if (this.currentFrameTag === DudesFrameTags.fall) {
         this.playAnimation(DudesFrameTags.land)
@@ -260,25 +265,36 @@ export class Dude {
 
     this.view.position.set(newPosition.x, newPosition.y)
 
-    if (this.velocity.y > 0) {
+    if (
+      this.velocity.y > 0 &&
+      this.currentFrameTag !== DudesFrameTags.fall
+    ) {
       this.playAnimation(DudesFrameTags.fall)
     }
 
-    const width = window.innerWidth
-    const isCollidingMore =
-      this.view.x + (Collider.Width / 2) * this.scale >= width
-    const isCollidingLess = this.view.x - (Collider.Width / 2) * this.scale <= 0
+    const width = viewport.width
+    const right = this.edgeOffset('right')
+    const left = this.edgeOffset('left')
+    const isCollidingMore = this.view.x + right >= width
+    const isCollidingLess = this.view.x + left <= 0
 
     if (this.isGrowing) {
       if (this.scale <= this.settings.settings.dude.growMaxScale) {
         this.updateScale(0.1)
 
-        if (isCollidingMore) {
-          this.updateDirection(Direction.Right)
+        const grownRight = this.edgeOffset('right')
+        const grownLeft = this.edgeOffset('left')
+        const rightBound = this.view.x + grownRight
+        const leftBound = this.view.x + grownLeft
+
+        if (rightBound >= width) {
+          this.view.x = width - grownRight
+          this.updateDirection(Direction.Left)
         }
 
-        if (isCollidingLess) {
-          this.updateDirection(Direction.Left)
+        if (leftBound <= 0) {
+          this.view.x = -grownLeft
+          this.updateDirection(Direction.Right)
         }
       }
 
@@ -327,6 +343,7 @@ export class Dude {
         for (const onRemove of this.onRemoveCallbacks) {
           onRemove()
         }
+        return
       }
     }
 
@@ -343,9 +360,46 @@ export class Dude {
     this.nameBox.update(this.scale)
   }
 
+  private colliderBox(): { x: number; y: number; width: number; height: number } {
+    const box = this.config.sprite.collider
+    if (
+      box &&
+      Number.isInteger(box.x) &&
+      Number.isInteger(box.y) &&
+      Number.isInteger(box.width) &&
+      Number.isInteger(box.height) &&
+      box.x >= 0 &&
+      box.y >= 0 &&
+      box.width >= 1 &&
+      box.height >= 1 &&
+      box.x + box.width <= SPRITE_SIZE &&
+      box.y + box.height <= SPRITE_SIZE
+    ) {
+      return box
+    }
+
+    return {
+      x: Collider.X,
+      y: Collider.Y,
+      width: Collider.Width,
+      height: Collider.Height
+    }
+  }
+
+  private feetOffset(): number {
+    const box = this.colliderBox()
+    return (box.y + box.height - SPRITE_SIZE / 2) * this.scale
+  }
+
+  private edgeOffset(edge: 'left' | 'right'): number {
+    const box = this.colliderBox()
+    const local = edge === 'left' ? box.x : box.x + box.width
+    return (local - SPRITE_SIZE / 2) * this.scale
+  }
+
   updateDirection(direction?: number): void {
     this.direction =
-      direction ?? Math.random() > 0.5 ? Direction.Right : Direction.Left
+      direction ?? (Math.random() > 0.5 ? Direction.Right : Direction.Left)
   }
 
   updateColor(layer: DudesLayer, color: string): void {
@@ -393,5 +447,10 @@ export class Dude {
 
   onRemove(callback: () => void) {
     this.onRemoveCallbacks.push(callback)
+  }
+
+  destroy(): void {
+    this.messageBox?.destroy()
+    this.view.destroy({ children: true })
   }
 }

@@ -18,7 +18,11 @@ const {
 } = storeToRefs(useDudesSettings())
 
 const dudesIframe = useDudesIframe()
-const { dudesIframeRef, dudesInited } = storeToRefs(dudesIframe)
+const { dudesInited } = storeToRefs(dudesIframe)
+
+function bindDudesIframe(el: unknown): void {
+  dudesIframe.dudesIframeRef = el instanceof HTMLIFrameElement ? el : undefined
+}
 
 watch(dudesSettings, (settings) => {
   dudesIframe.sendMessage({
@@ -234,9 +238,6 @@ function onPaneCreated(pane: Pane) {
   dudeFolder.addButton({ title: 'Show message' }).on('click', showMessageDudes)
   dudeFolder.addButton({ title: 'Show emote' }).on('click', spitEmoteDudes)
   dudeFolder.addButton({ title: 'Clear' }).on('click', clearDudes)
-  dudeFolder.addButton({ title: 'Sprite builder (MVP)' }).on('click', () => {
-    window.location.href = '/dudes/sprite-builder.html'
-  })
 
   const messageBoxFolder = pane.addFolder({ title: 'Message', expanded: false })
   messageBoxFolder.addBinding(dudesSettings.value.message, 'enabled')
@@ -336,7 +337,7 @@ function onPaneCreated(pane: Pane) {
     />
   </Teleport>
   <iframe
-    ref="dudesIframeRef"
+    :ref="bindDudesIframe"
     class="w-full h-full"
     src="overlay.html"
     frameborder="false"

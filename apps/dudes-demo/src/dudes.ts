@@ -1,4 +1,5 @@
-import { Container, Renderer } from 'pixi.js'
+import { Container, WebGLRenderer } from 'pixi.js'
+import type { Renderer } from 'pixi.js'
 
 import { DudeSettings } from './core/dude-settings.js'
 import { Dude } from './core/dude.js'
@@ -43,16 +44,21 @@ export class Dudes {
 
   async init(canvas: HTMLCanvasElement): Promise<void> {
     this.canvas = canvas
+    canvas.style.display = 'block'
+    canvas.style.width = '100%'
+    canvas.style.height = '100%'
 
     await this.spriteLoader.init()
 
-    this.renderer = new Renderer({
+    const renderer = new WebGLRenderer()
+    await renderer.init({
       width: canvas.clientWidth,
       height: canvas.clientHeight,
       backgroundAlpha: 0,
-      view: canvas,
+      canvas,
       antialias: true
     })
+    this.renderer = renderer
 
     this.canvas.addEventListener('resize', this.onResize)
     this.raf.start()

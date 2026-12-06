@@ -12,7 +12,7 @@ export class DudeNameBox {
     private readonly settings: DudeSettings,
     private readonly styles?: DudesTypes.IndividualNameBoxStyles
   ) {
-    this.view = new Text(name)
+    this.view = new Text({ text: name })
     this.view.anchor.set(0.5, 1)
     this.view.zIndex = 100
   }
@@ -29,8 +29,48 @@ export class DudeNameBox {
   }
 
   private updateParams(styles: Record<string, any>): void {
+    const {
+      enabled: _enabled,
+      fillGradientStops,
+      fillGradientType: _fillGradientType,
+      strokeThickness,
+      dropShadow,
+      dropShadowAlpha,
+      dropShadowAngle,
+      dropShadowBlur,
+      dropShadowDistance,
+      dropShadowColor,
+      lineJoin,
+      stroke,
+      ...textStyle
+    } = styles
+
+    if (Array.isArray(textStyle.fill) && Array.isArray(fillGradientStops)) {
+      textStyle.fillGradientStops = fillGradientStops
+    }
+
+    if (strokeThickness != null) {
+      textStyle.stroke = {
+        color: stroke,
+        width: strokeThickness,
+        join: lineJoin
+      }
+    } else if (stroke) {
+      textStyle.stroke = stroke
+    }
+
+    textStyle.dropShadow = dropShadow
+      ? {
+          alpha: dropShadowAlpha,
+          angle: dropShadowAngle,
+          blur: dropShadowBlur,
+          color: dropShadowColor,
+          distance: dropShadowDistance
+        }
+      : null
+
     this.view.style = {
-      ...styles,
+      ...textStyle,
       align: 'center'
     }
   }

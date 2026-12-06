@@ -2,20 +2,18 @@
   "name": "dudes-workspace",
   "type": "module",
   "private": true,
+  "packageManager": "pnpm@11.25.0",
   "scripts": {
     "dev": "turbo dev --filter=./apps/*",
-    "build": "turbo build --filter=./apps/*",
+    "build": "turbo build",
+    "test": "turbo test",
+    "type-check": "turbo type-check",
     "format": "prettier --write \"**/*.{js,ts,json}\"",
     "changeset": "changeset"
   },
   "devDependencies": {
-    "@changesets/cli": "2.27.1",
-    "@crashmax/prettier-config": "5.0.2",
-    "turbo": "1.13.0"
-  },
-  "pnpm": {
-    "patchedDependencies": {
-      "v-tweakpane@0.3.2": "patches/v-tweakpane@0.3.2.patch"
-    }
+    "@changesets/cli": "catalog:",
+    "@crashmax/prettier-config": "catalog:",
+    "turbo": "catalog:"
   }
 }
