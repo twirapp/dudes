@@ -183,14 +183,14 @@ watch(
 }
 
 .name-input {
-  width: 150px;
-  padding: 5px 9px;
+  width: 170px;
+  padding: 6px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
   color: var(--text);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .name-input:focus {
@@ -199,24 +199,24 @@ watch(
 }
 
 .project-select {
-  max-width: 150px;
-  padding: 5px 8px;
+  max-width: 170px;
+  padding: 6px 9px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
-  color: var(--muted);
+  color: var(--text);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .bar-button {
-  padding: 5px 10px;
+  padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 

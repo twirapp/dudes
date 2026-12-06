@@ -3,8 +3,8 @@
   --surface: #13141b;
   --surface-2: #1b1d26;
   --border: #282a36;
-  --text: #ededf2;
-  --muted: #8b8d9e;
+  --text: #f1f2f7;
+  --muted: #a4a7ba;
   --accent: #facc15;
   --accent-soft: rgb(250 204 21 / 12%);
   --accent-strong: #ffe066;
@@ -33,7 +33,7 @@ body {
     system-ui,
     -apple-system,
     sans-serif;
-  font-size: 13px;
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -52,14 +52,14 @@ button {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 8px 14px;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--border);
   background: #0e0f15;
 }
 
 .brand {
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -72,7 +72,7 @@ button {
 .topbar-meta {
   margin-left: auto;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -80,13 +80,13 @@ button {
 }
 
 .templates-button {
-  padding: 5px 10px;
+  padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -96,14 +96,14 @@ button {
 }
 
 .tour-trigger {
-  padding: 5px 10px;
-  border: 1px solid rgb(250 204 21 / 40%);
+  padding: 6px 12px;
+  border: 1px solid rgb(250 204 21 / 45%);
   border-radius: 6px;
   background: var(--accent-soft);
   color: var(--accent-strong);
   font: inherit;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -150,29 +150,29 @@ button {
 }
 
 .inspector {
-  width: 248px;
-  padding: 10px 12px;
+  width: 284px;
+  padding: 12px 14px;
   border-left: 1px solid var(--border);
   background: #0f1016;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   overflow-y: auto;
 }
 
 .panel-block {
-  padding: 10px;
+  padding: 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
 }
 
 .panel-block h2 {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }

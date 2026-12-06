@@ -288,7 +288,7 @@ onUnmounted(() => {
     <main class="studio-body">
       <ToolDock :editor="editor" />
 
-      <section class="stage" data-tour="canvas">
+      <section class="stage">
         <PixelCanvas :editor="editor" />
       </section>
 

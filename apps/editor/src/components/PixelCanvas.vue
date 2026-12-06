@@ -700,6 +700,7 @@ onUnmounted(() => {
     >
       <div
         class="canvas-stage"
+        data-tour="canvas"
         :style="{
           transform: `translate(${panX}px, ${panY}px) scale(${zoom})`
         }"
@@ -779,10 +780,11 @@ onUnmounted(() => {
 
 .canvas-stage {
   position: relative;
-  width: min(56vh, 420px);
+  height: min(86%, 620px);
+  max-width: min(86%, 620px);
   aspect-ratio: 1;
   transform-origin: center center;
-  box-shadow: 0 18px 48px rgb(0 0 0 / 50%), 0 0 0 1px rgb(255 255 255 / 8%);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 50%), 0 0 0 1px rgb(255 255 255 / 10%);
 }
 
 .pixel-canvas {
@@ -815,35 +817,35 @@ onUnmounted(() => {
 .canvas-statusbar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 5px 10px;
+  gap: 12px;
+  padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: 7px;
   background: var(--surface);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
 }
 
 .coords {
-  min-width: 48px;
+  min-width: 56px;
   color: var(--text);
 }
 
 .sel-badge {
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: 4px;
   background: var(--accent-soft);
   color: var(--accent-strong);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .lock-badge {
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: 4px;
   background: rgb(248 113 113 / 15%);
   color: #fca5a5;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .hint {
@@ -851,23 +853,23 @@ onUnmounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .zoom-controls {
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
 }
 
 .zoom-controls button {
-  padding: 2px 6px;
+  padding: 3px 8px;
   border: 1px solid var(--border);
   border-radius: 5px;
   background: var(--surface-2);
   color: var(--text);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
 }
 

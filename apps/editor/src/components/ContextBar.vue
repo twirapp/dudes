@@ -196,17 +196,17 @@ const hasSelection = computed(() => Boolean(props.editor.selectionMask.value))
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: 10px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--border);
   background: #101118;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .ctx-group {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .ctx-group.right {
@@ -215,20 +215,20 @@ const hasSelection = computed(() => Boolean(props.editor.selectionMask.value))
 
 .ctx-label {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   text-transform: uppercase;
   margin-right: 2px;
 }
 
 .ctx-btn {
-  padding: 3px 7px;
+  padding: 5px 9px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--surface-2);
   color: var(--text);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   cursor: pointer;
 }
 

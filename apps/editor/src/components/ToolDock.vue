@@ -78,8 +78,8 @@ const tools: ToolDef[] = [
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  width: 52px;
-  padding: 8px 5px;
+  width: 60px;
+  padding: 8px 6px;
   border-right: 1px solid var(--border);
   background: var(--surface);
   overflow-y: auto;
@@ -88,7 +88,7 @@ const tools: ToolDef[] = [
 .tool-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   width: 100%;
 }
 
@@ -97,10 +97,10 @@ const tools: ToolDef[] = [
   display: grid;
   place-items: center;
   width: 100%;
-  height: 36px;
+  height: 42px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 7px;
   background: var(--surface-2);
   color: var(--text);
   cursor: pointer;
@@ -117,16 +117,16 @@ const tools: ToolDef[] = [
 }
 
 .glyph {
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1;
 }
 
 .key {
   position: absolute;
-  right: 3px;
+  right: 4px;
   bottom: 2px;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 10px;
   color: var(--muted);
 }
 

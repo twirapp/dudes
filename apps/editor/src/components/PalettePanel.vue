@@ -125,13 +125,13 @@ function onSwatchContext(color: string): void {
 }
 
 .extract-btn {
-  padding: 2px 7px;
+  padding: 4px 9px;
   border: 1px solid var(--border);
   border-radius: 5px;
   background: var(--surface-2);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -143,13 +143,13 @@ function onSwatchContext(color: string): void {
 .preset-select {
   width: 100%;
   margin-bottom: 8px;
-  padding: 5px 7px;
+  padding: 6px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface-2);
   color: var(--text);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .swatches {
@@ -180,12 +180,12 @@ function onSwatchContext(color: string): void {
   align-items: center;
   gap: 6px;
   margin-top: 8px;
-  padding: 4px 7px;
+  padding: 6px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface-2);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .rmb-label {
@@ -201,13 +201,13 @@ function onSwatchContext(color: string): void {
 }
 
 .rmb-clear {
-  padding: 2px 6px;
+  padding: 3px 8px;
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--surface);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
   cursor: pointer;
 }
 

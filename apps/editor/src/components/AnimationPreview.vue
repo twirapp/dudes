@@ -282,13 +282,13 @@ onUnmounted(stop)
 }
 
 .play-toggle {
-  padding: 2px 7px;
+  padding: 4px 10px;
   border: 1px solid var(--border);
   border-radius: 5px;
   background: var(--surface-2);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -311,7 +311,7 @@ onUnmounted(stop)
 
 .preview-frame canvas {
   width: 100%;
-  max-width: 160px;
+  max-width: 180px;
   aspect-ratio: 1;
   image-rendering: pixelated;
 }
@@ -319,18 +319,18 @@ onUnmounted(stop)
 .motion-buttons {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  margin-top: 8px;
+  gap: 5px;
+  margin-top: 10px;
 }
 
 .motion-btn {
-  padding: 5px 4px;
+  padding: 7px 5px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface-2);
   color: var(--text);
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -355,13 +355,13 @@ onUnmounted(stop)
 
 .tag-select {
   width: 100%;
-  padding: 5px 7px;
+  padding: 6px 8px;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface-2);
   color: var(--text);
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .fps-row {
@@ -369,7 +369,7 @@ onUnmounted(stop)
   align-items: center;
   gap: 8px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 

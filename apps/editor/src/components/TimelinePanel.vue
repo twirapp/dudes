@@ -321,8 +321,8 @@ async function importActiveStrip(event: Event): Promise<void> {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 8px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--border);
   background: #101118;
 }
@@ -345,13 +345,13 @@ async function importActiveStrip(event: Event): Promise<void> {
 }
 
 .tb-btn {
-  padding: 3px 8px;
+  padding: 5px 10px;
   border: 1px solid var(--border);
-  border-radius: 5px;
+  border-radius: 6px;
   background: var(--surface-2);
   color: var(--text);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -390,9 +390,9 @@ async function importActiveStrip(event: Event): Promise<void> {
 
 .matrix {
   display: grid;
-  grid-template-columns: 168px repeat(9, minmax(46px, 1fr));
-  gap: 2px;
-  min-width: 600px;
+  grid-template-columns: 196px repeat(9, minmax(56px, 1fr));
+  gap: 3px;
+  min-width: 720px;
 }
 
 .corner-cell {
@@ -400,8 +400,8 @@ async function importActiveStrip(event: Event): Promise<void> {
   align-items: center;
   padding: 0 8px;
   font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
   color: var(--muted);
 }
 
@@ -409,14 +409,14 @@ async function importActiveStrip(event: Event): Promise<void> {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 20px;
+  height: 24px;
   border: 1px solid color-mix(in srgb, var(--tag-color) 45%, transparent);
   border-bottom: 2px solid var(--tag-color);
   border-radius: 4px 4px 0 0;
-  background: color-mix(in srgb, var(--tag-color) 12%, transparent);
+  background: color-mix(in srgb, var(--tag-color) 14%, transparent);
   color: var(--text);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   cursor: pointer;
@@ -447,24 +447,24 @@ async function importActiveStrip(event: Event): Promise<void> {
 }
 
 .thumb-box {
-  width: 28px;
-  height: 28px;
-  border-radius: 3px;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
   background: repeating-conic-gradient(#2a2a33 0% 25%, #1d1d24 0% 50%) 50% / 8px 8px;
   overflow: hidden;
 }
 
 .frame-num {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .layer-header {
   display: flex;
   align-items: center;
-  gap: 3px;
-  height: 26px;
-  padding: 0 5px;
+  gap: 4px;
+  height: 30px;
+  padding: 0 6px;
   border: 1px solid transparent;
   border-radius: 4px;
   background: var(--surface-2);
@@ -503,19 +503,19 @@ async function importActiveStrip(event: Event): Promise<void> {
 .layer-name {
   flex: 1;
   min-width: 0;
-  padding: 0 3px;
+  padding: 0 4px;
   border: 0;
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   text-align: left;
   cursor: pointer;
 }
 
 .tint-swatch {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   padding: 1px;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -526,9 +526,9 @@ async function importActiveStrip(event: Event): Promise<void> {
 .cel-cell {
   display: grid;
   place-items: center;
-  height: 26px;
+  height: 30px;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 4%);
+  border: 1px solid rgb(255 255 255 / 5%);
   border-radius: 4px;
   background: #14151c;
   cursor: pointer;
@@ -549,10 +549,10 @@ async function importActiveStrip(event: Event): Promise<void> {
 }
 
 .cel-dot {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  border: 1.5px solid #484a5a;
+  border: 1.5px solid #55586b;
   background: transparent;
 }
 
