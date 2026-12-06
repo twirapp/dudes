@@ -1,12 +1,16 @@
 <script setup lang="ts">
-import { TEMPLATES } from '../lib/templates.js'
+import { computed } from 'vue'
+import { getTemplates } from '../lib/templates.js'
 import type { TemplateId } from '../lib/templates.js'
 
 const props = defineProps<{
   open: boolean
   loading?: boolean
   error?: string
+  templatesBaseUrl?: string
 }>()
+
+const templates = computed(() => getTemplates(props.templatesBaseUrl))
 
 const emit = defineEmits<{
   select: [id: TemplateId]
@@ -30,7 +34,7 @@ const emit = defineEmits<{
 
       <div class="cards">
         <button
-          v-for="template in TEMPLATES"
+          v-for="template in templates"
           :key="template.id"
           type="button"
           class="card"

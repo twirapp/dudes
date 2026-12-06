@@ -1,5 +1,5 @@
-:root,
-.dudes-editor {
+.dudes-editor,
+.dudes-editor-portal {
   --bg: #0b0c10;
   --surface: #13141b;
   --surface-2: #1b1d26;
@@ -11,23 +11,6 @@
   --accent-strong: #ffe066;
   --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
   color-scheme: dark;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html,
-body,
-#app {
-  height: 100%;
-  overflow: hidden;
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
   font-family:
     'Inter',
     'Segoe UI',
@@ -35,14 +18,23 @@ body {
     -apple-system,
     sans-serif;
   font-size: 14px;
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
-button {
+.dudes-editor,
+.dudes-editor *,
+.dudes-editor-portal,
+.dudes-editor-portal * {
+  box-sizing: border-box;
+}
+
+.dudes-editor button,
+.dudes-editor-portal button {
   font-family: inherit;
 }
 
-.app {
+.dudes-editor {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -59,19 +51,19 @@ button {
   overflow: hidden;
 }
 
-.app.is-resizing-col,
-.app.is-resizing-col * {
+.dudes-editor.is-resizing-col,
+.dudes-editor.is-resizing-col * {
   cursor: col-resize !important;
   user-select: none !important;
 }
 
-.app.is-resizing-row,
-.app.is-resizing-row * {
+.dudes-editor.is-resizing-row,
+.dudes-editor.is-resizing-row * {
   cursor: row-resize !important;
   user-select: none !important;
 }
 
-.topbar {
+.dudes-editor .topbar {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -80,7 +72,7 @@ button {
   background: #0e0f15;
 }
 
-.brand {
+.dudes-editor .brand {
   font-family: var(--mono);
   font-size: 16px;
   font-weight: 600;
@@ -88,11 +80,11 @@ button {
   white-space: nowrap;
 }
 
-.brand span {
+.dudes-editor .brand span {
   color: var(--accent);
 }
 
-.topbar-meta {
+.dudes-editor .topbar-meta {
   margin-left: auto;
   font-family: var(--mono);
   font-size: 12px;
@@ -102,7 +94,7 @@ button {
   white-space: nowrap;
 }
 
-.templates-button {
+.dudes-editor .templates-button {
   padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -113,12 +105,12 @@ button {
   cursor: pointer;
 }
 
-.templates-button:hover {
+.dudes-editor .templates-button:hover {
   border-color: var(--accent);
   color: var(--accent-strong);
 }
 
-.tour-trigger {
+.dudes-editor .tour-trigger {
   padding: 6px 12px;
   border: 1px solid rgb(250 204 21 / 45%);
   border-radius: 6px;
@@ -131,12 +123,12 @@ button {
   cursor: pointer;
 }
 
-.tour-trigger:hover {
+.dudes-editor .tour-trigger:hover {
   border-color: var(--accent);
   background: rgb(250 204 21 / 20%);
 }
 
-.save-error {
+.dudes-editor .save-error {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -148,7 +140,7 @@ button {
   font-size: 12px;
 }
 
-.save-error button {
+.dudes-editor .save-error button {
   margin-left: auto;
   border: 0;
   background: transparent;
@@ -157,14 +149,14 @@ button {
   cursor: pointer;
 }
 
-.studio-body {
+.dudes-editor .studio-body {
   display: flex;
   flex: 1;
   min-height: 0;
   overflow: hidden;
 }
 
-.stage {
+.dudes-editor .stage {
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -172,7 +164,7 @@ button {
   display: flex;
 }
 
-.splitter {
+.dudes-editor .splitter {
   position: relative;
   flex: 0 0 auto;
   background: transparent;
@@ -180,56 +172,56 @@ button {
   z-index: 5;
 }
 
-.splitter::before,
-.splitter::after {
+.dudes-editor .splitter::before,
+.dudes-editor .splitter::after {
   content: '';
   position: absolute;
   pointer-events: none;
   transition: background 120ms ease, opacity 120ms ease, box-shadow 120ms ease;
 }
 
-.splitter::before {
+.dudes-editor .splitter::before {
   background: var(--border);
 }
 
-.splitter::after {
+.dudes-editor .splitter::after {
   border-radius: 99px;
   background: #4b4f66;
   opacity: 0.7;
 }
 
-.splitter:hover::before,
-.splitter:focus-visible::before,
-.splitter.dragging::before {
+.dudes-editor .splitter:hover::before,
+.dudes-editor .splitter:focus-visible::before,
+.dudes-editor .splitter.dragging::before {
   background: var(--accent);
 }
 
-.splitter:hover::after,
-.splitter:focus-visible::after,
-.splitter.dragging::after {
+.dudes-editor .splitter:hover::after,
+.dudes-editor .splitter:focus-visible::after,
+.dudes-editor .splitter.dragging::after {
   background: var(--accent);
   opacity: 1;
   box-shadow: 0 0 10px rgb(250 204 21 / 45%);
 }
 
-.splitter:focus-visible {
+.dudes-editor .splitter:focus-visible {
   outline: none;
 }
 
-.splitter-vertical {
+.dudes-editor .splitter-vertical {
   width: 7px;
   margin: 0 -3px;
   cursor: col-resize;
 }
 
-.splitter-vertical::before {
+.dudes-editor .splitter-vertical::before {
   top: 0;
   bottom: 0;
   left: 3px;
   width: 1px;
 }
 
-.splitter-vertical::after {
+.dudes-editor .splitter-vertical::after {
   top: 50%;
   left: 2px;
   width: 3px;
@@ -237,20 +229,20 @@ button {
   transform: translateY(-50%);
 }
 
-.splitter-horizontal {
+.dudes-editor .splitter-horizontal {
   height: 7px;
   margin: -3px 0;
   cursor: row-resize;
 }
 
-.splitter-horizontal::before {
+.dudes-editor .splitter-horizontal::before {
   left: 0;
   right: 0;
   top: 3px;
   height: 1px;
 }
 
-.splitter-horizontal::after {
+.dudes-editor .splitter-horizontal::after {
   left: 50%;
   top: 2px;
   width: 36px;
@@ -258,7 +250,7 @@ button {
   transform: translateX(-50%);
 }
 
-.inspector {
+.dudes-editor .inspector {
   flex: 0 0 auto;
   width: 284px;
   padding: 12px 14px;
@@ -269,14 +261,14 @@ button {
   overflow-y: auto;
 }
 
-.panel-block {
+.dudes-editor .panel-block {
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
 }
 
-.panel-block h2 {
+.dudes-editor .panel-block h2 {
   margin: 0 0 10px;
   font-family: var(--mono);
   font-size: 12px;
@@ -287,7 +279,7 @@ button {
 }
 
 @media (max-width: 900px) {
-  .inspector {
+  .dudes-editor .inspector {
     min-width: 200px;
   }
 }

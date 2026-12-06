@@ -58,6 +58,8 @@ export interface DudesEditorProps {
   showAiRecipe?: boolean
   /** Optional host save button label (emits `save` with doc, recipe, and zipBytes). */
   saveLabel?: string
+  /** Base URL where `templates/{dude,cat,devil}.{zip,png}` are served when embedded. */
+  templatesBaseUrl?: string
 }
 
 const props = withDefaults(defineProps<DudesEditorProps>(), {
@@ -68,7 +70,8 @@ const props = withDefaults(defineProps<DudesEditorProps>(), {
   showTemplates: true,
   showTour: true,
   showAiRecipe: true,
-  saveLabel: undefined
+  saveLabel: undefined,
+  templatesBaseUrl: undefined
 })
 
 const emit = defineEmits<{
@@ -365,7 +368,7 @@ async function selectTemplate(id: TemplateId): Promise<void> {
   templateError.value = ''
 
   try {
-    const doc = await loadTemplate(id)
+    const doc = await loadTemplate(id, props.templatesBaseUrl)
 
     if (useLocalProjects.value) {
       if (!(await projects.flush(editor.doc.value))) {
@@ -666,6 +669,7 @@ defineExpose({
       :open="showTemplatesModal"
       :loading="templateLoading"
       :error="templateError"
+      :templates-base-url="props.templatesBaseUrl"
       @select="selectTemplate"
       @blank="startBlank"
       @close="closeTemplates"

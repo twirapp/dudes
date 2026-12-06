@@ -164,7 +164,7 @@ onUnmounted(() => {
 
 <template>
   <Teleport to="body">
-    <div v-if="props.open" class="tour-root" role="dialog" aria-modal="true" aria-label="Как пользоваться редактором">
+    <div v-if="props.open" class="tour-root dudes-editor-portal" role="dialog" aria-modal="true" aria-label="Как пользоваться редактором">
       <div class="tour-click-shield" @click="emit('close')" />
 
       <div

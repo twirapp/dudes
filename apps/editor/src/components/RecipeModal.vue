@@ -90,7 +90,7 @@ function applyJson(): void {
   <Teleport to="body">
     <div
       v-if="props.open"
-      class="modal-backdrop"
+      class="modal-backdrop dudes-editor-portal"
       role="dialog"
       aria-modal="true"
       aria-label="AI / JSON рецепт спрайта"

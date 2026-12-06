@@ -6,16 +6,42 @@
 
 ```bash
 pnpm install
-pnpm --filter @dudes/editor dev
+pnpm --filter @twirapp/dudes-editor dev
 ```
 
 Открыть `http://localhost:5173`.
 
-Сборка статики:
+Сборка библиотеки (`@twirapp/dudes-editor` ESM + CSS + `.d.ts`):
 
 ```bash
-pnpm --filter @dudes/editor build
+pnpm --filter @twirapp/dudes-editor build
 # результат в apps/editor/dist
+```
+
+Сборка standalone-приложения:
+
+```bash
+pnpm --filter @twirapp/dudes-editor build:app
+# результат в apps/editor/dist-app
+```
+
+## Встраивание в Vue 3 / Twir
+
+```vue
+<script setup lang="ts">
+import { DudesEditor } from '@twirapp/dudes-editor'
+import '@twirapp/dudes-editor/style.css'
+</script>
+
+<template>
+  <div style="height: 800px">
+    <DudesEditor
+      embedded
+      save-label="Сохранить"
+      @save="({ doc, recipe, zipBytes }) => { /* ... */ }"
+    />
+  </div>
+</template>
 ```
 
 ## Как рисовать
@@ -54,7 +80,7 @@ preview.png     # контактный лист 3×3
 Шаблоны собираются из спрайтов плейграунда:
 
 ```bash
-pnpm --filter @dudes/editor templates
+pnpm --filter @twirapp/dudes-editor templates
 ```
 
 Скрипт пишет `public/templates/<id>.zip` и `<id>.png` для `dude`, `cat`, `devil`.

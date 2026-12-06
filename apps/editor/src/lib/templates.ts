@@ -10,31 +10,38 @@ export interface TemplateInfo {
   preview: string
 }
 
-const base = import.meta.env.BASE_URL
-
-export const TEMPLATES: TemplateInfo[] = [
-  {
-    id: 'dude',
-    name: 'Dude',
-    url: `${base}templates/dude.zip`,
-    preview: `${base}templates/dude.png`
-  },
-  {
-    id: 'cat',
-    name: 'Cat',
-    url: `${base}templates/cat.zip`,
-    preview: `${base}templates/cat.png`
-  },
-  {
-    id: 'devil',
-    name: 'Devil',
-    url: `${base}templates/devil.zip`,
-    preview: `${base}templates/devil.png`
-  }
+const TEMPLATE_DEFS: readonly { id: TemplateId; name: string }[] = [
+  { id: 'dude', name: 'Dude' },
+  { id: 'cat', name: 'Cat' },
+  { id: 'devil', name: 'Devil' }
 ]
 
-export async function loadTemplate(id: TemplateId): Promise<SpriteDocument> {
-  const template = TEMPLATES.find((item) => item.id === id)
+function normalizeBase(baseUrl?: string): string {
+  const raw =
+    baseUrl !== undefined
+      ? baseUrl
+      : (typeof import.meta !== 'undefined' && import.meta.env?.BASE_URL) || '/'
+  if (!raw) return './'
+  return raw.endsWith('/') ? raw : `${raw}/`
+}
+
+export function getTemplates(baseUrl?: string): TemplateInfo[] {
+  const base = normalizeBase(baseUrl)
+  return TEMPLATE_DEFS.map((def) => ({
+    id: def.id,
+    name: def.name,
+    url: `${base}templates/${def.id}.zip`,
+    preview: `${base}templates/${def.id}.png`
+  }))
+}
+
+export const TEMPLATES: TemplateInfo[] = getTemplates()
+
+export async function loadTemplate(
+  id: TemplateId,
+  baseUrl?: string
+): Promise<SpriteDocument> {
+  const template = getTemplates(baseUrl).find((item) => item.id === id)
   if (!template) throw new Error(`Unknown template: ${id}`)
 
   const response = await fetch(template.url)

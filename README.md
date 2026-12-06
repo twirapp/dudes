@@ -104,7 +104,7 @@ Example can be found in [sprites](apps/playground/public/sprites) folder.
 - [`apps/mcp`](apps/mcp) — MCP server that lets a multimodal model draw dudes from scratch and export the same packages.
 
 ```bash
-pnpm --filter @dudes/editor dev
+pnpm --filter @twirapp/dudes-editor dev
 pnpm --filter @twirapp/dudes-mcp build
 ```
 
