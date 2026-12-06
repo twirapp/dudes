@@ -1,7 +1,15 @@
 import { readPackage } from '@twirapp/dudes-sprite'
 import type { SpriteDocument } from '@twirapp/dudes-sprite'
 
-export type TemplateId = 'dude' | 'cat' | 'devil'
+export type TemplateId =
+  | 'dude'
+  | 'cat'
+  | 'devil'
+  | 'duck'
+  | 'duck-evil'
+  | 'nyan-cat'
+  | 'owl'
+  | 'sponge-bob'
 
 export interface TemplateInfo {
   id: TemplateId
@@ -13,7 +21,12 @@ export interface TemplateInfo {
 const TEMPLATE_DEFS: readonly { id: TemplateId; name: string }[] = [
   { id: 'dude', name: 'Dude' },
   { id: 'cat', name: 'Cat' },
-  { id: 'devil', name: 'Devil' }
+  { id: 'devil', name: 'Devil' },
+  { id: 'duck', name: 'Duck' },
+  { id: 'duck-evil', name: 'Evil Duck' },
+  { id: 'nyan-cat', name: 'Nyan Cat' },
+  { id: 'owl', name: 'Owl' },
+  { id: 'sponge-bob', name: 'Sponge Bob' }
 ]
 
 function normalizeBase(baseUrl?: string): string {

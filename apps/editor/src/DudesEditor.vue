@@ -47,7 +47,7 @@ export interface DudesEditorProps {
   showAiRecipe?: boolean
   /** Optional host save button label (emits `save` with doc, recipe, and zipBytes). */
   saveLabel?: string
-  /** Base URL where `templates/{dude,cat,devil}.{zip,png}` are served when embedded. */
+  /** Base URL where `templates/<id>.{zip,png}` are served when embedded. */
   templatesBaseUrl?: string
 }
 

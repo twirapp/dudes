@@ -83,4 +83,4 @@ preview.png     # контактный лист 3×3
 pnpm --filter @twirapp/dudes-editor templates
 ```
 
-Скрипт пишет `public/templates/<id>.zip` и `<id>.png` для `dude`, `cat`, `devil`.
+Скрипт пишет `public/templates/<id>.zip` и `<id>.png` для `dude`, `cat`, `devil` и стоковых персонажей из `v2` (`duck`, `duck-evil`, `nyan-cat`, `owl`, `sponge-bob`). Стоковые листы лежат в `apps/playground/public/sprites/stock`: верхний ряд — тело, нижний — цветной оверлей на слой `eyes`, кадры `0–8`.

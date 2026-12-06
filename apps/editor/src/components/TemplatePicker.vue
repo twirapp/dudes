@@ -78,7 +78,9 @@ const emit = defineEmits<{
 }
 
 .dialog {
-  width: min(560px, 100%);
+  width: min(640px, 100%);
+  max-height: min(720px, 100%);
+  overflow: auto;
   padding: 20px;
   border: 1px solid var(--border);
   border-radius: 14px;
