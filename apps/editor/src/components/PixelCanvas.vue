@@ -756,7 +756,9 @@ onUnmounted(() => {
 .canvas-viewport {
   position: relative;
   flex: 1;
+  min-width: 0;
   min-height: 0;
+  container-type: size;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #0c0d12;
@@ -780,9 +782,8 @@ onUnmounted(() => {
 
 .canvas-stage {
   position: relative;
-  height: min(86%, 620px);
-  max-width: min(86%, 620px);
-  aspect-ratio: 1;
+  width: min(88cqi, 88cqh, 640px);
+  height: min(88cqi, 88cqh, 640px);
   transform-origin: center center;
   box-shadow: 0 18px 48px rgb(0 0 0 / 50%), 0 0 0 1px rgb(255 255 255 / 10%);
 }

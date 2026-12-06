@@ -16,6 +16,20 @@ import ToolDock from './components/ToolDock.vue'
 import { useEditor } from './composables/useEditor.js'
 import { useProjects } from './composables/useProjects.js'
 import { idbStorage } from './lib/storage.js'
+import {
+  clampInspectorWidth,
+  clampTimelineHeight,
+  DEFAULT_INSPECTOR_WIDTH,
+  DEFAULT_TIMELINE_HEIGHT,
+  INSPECTOR_WIDTH_KEY,
+  loadPanelSize,
+  MAX_INSPECTOR_WIDTH,
+  MAX_TIMELINE_HEIGHT,
+  MIN_INSPECTOR_WIDTH,
+  MIN_TIMELINE_HEIGHT,
+  savePanelSize,
+  TIMELINE_HEIGHT_KEY
+} from './lib/layout.js'
 import { loadTemplate } from './lib/templates.js'
 import type { TemplateId } from './lib/templates.js'
 import { hasSeenTour, markTourSeen } from './lib/tour.js'
@@ -26,6 +40,153 @@ const showTemplates = ref(false)
 const showTour = ref(false)
 const templateLoading = ref(false)
 const templateError = ref('')
+
+const inspectorWidth = ref(
+  loadPanelSize(
+    INSPECTOR_WIDTH_KEY,
+    DEFAULT_INSPECTOR_WIDTH,
+    (v) =>
+      clampInspectorWidth(
+        v,
+        typeof window !== 'undefined' ? window.innerWidth : undefined
+      )
+  )
+)
+const timelineHeight = ref(
+  loadPanelSize(
+    TIMELINE_HEIGHT_KEY,
+    DEFAULT_TIMELINE_HEIGHT,
+    (v) =>
+      clampTimelineHeight(
+        v,
+        typeof window !== 'undefined' ? window.innerHeight : undefined
+      )
+  )
+)
+const resizingPanel = ref<'inspector' | 'timeline' | null>(null)
+let resizeStartPos = 0
+let resizeStartSize = 0
+
+function startInspectorResize(event: PointerEvent): void {
+  if (event.button !== 0) return
+  event.preventDefault()
+  resizingPanel.value = 'inspector'
+  resizeStartPos = event.clientX
+  resizeStartSize = inspectorWidth.value
+  window.addEventListener('pointermove', onResizeMove)
+  window.addEventListener('pointerup', stopResize)
+  window.addEventListener('pointercancel', stopResize)
+}
+
+function startTimelineResize(event: PointerEvent): void {
+  if (event.button !== 0) return
+  event.preventDefault()
+  resizingPanel.value = 'timeline'
+  resizeStartPos = event.clientY
+  resizeStartSize = timelineHeight.value
+  window.addEventListener('pointermove', onResizeMove)
+  window.addEventListener('pointerup', stopResize)
+  window.addEventListener('pointercancel', stopResize)
+}
+
+function onResizeMove(event: PointerEvent): void {
+  if (resizingPanel.value === 'inspector') {
+    const delta = resizeStartPos - event.clientX
+    inspectorWidth.value = clampInspectorWidth(
+      resizeStartSize + delta,
+      window.innerWidth
+    )
+  } else if (resizingPanel.value === 'timeline') {
+    const delta = resizeStartPos - event.clientY
+    timelineHeight.value = clampTimelineHeight(
+      resizeStartSize + delta,
+      window.innerHeight
+    )
+  }
+}
+
+function stopResize(): void {
+  if (resizingPanel.value === 'inspector') {
+    savePanelSize(INSPECTOR_WIDTH_KEY, inspectorWidth.value)
+  } else if (resizingPanel.value === 'timeline') {
+    savePanelSize(TIMELINE_HEIGHT_KEY, timelineHeight.value)
+  }
+  resizingPanel.value = null
+  window.removeEventListener('pointermove', onResizeMove)
+  window.removeEventListener('pointerup', stopResize)
+  window.removeEventListener('pointercancel', stopResize)
+}
+
+function resetInspectorWidth(): void {
+  inspectorWidth.value = clampInspectorWidth(
+    DEFAULT_INSPECTOR_WIDTH,
+    window.innerWidth
+  )
+  savePanelSize(INSPECTOR_WIDTH_KEY, inspectorWidth.value)
+}
+
+function resetTimelineHeight(): void {
+  timelineHeight.value = clampTimelineHeight(
+    DEFAULT_TIMELINE_HEIGHT,
+    window.innerHeight
+  )
+  savePanelSize(TIMELINE_HEIGHT_KEY, timelineHeight.value)
+}
+
+function onInspectorSplitterKeydown(event: KeyboardEvent): void {
+  const step = event.shiftKey ? 40 : 16
+  if (event.key === 'ArrowLeft') {
+    event.preventDefault()
+    inspectorWidth.value = clampInspectorWidth(
+      inspectorWidth.value + step,
+      window.innerWidth
+    )
+    savePanelSize(INSPECTOR_WIDTH_KEY, inspectorWidth.value)
+  } else if (event.key === 'ArrowRight') {
+    event.preventDefault()
+    inspectorWidth.value = clampInspectorWidth(
+      inspectorWidth.value - step,
+      window.innerWidth
+    )
+    savePanelSize(INSPECTOR_WIDTH_KEY, inspectorWidth.value)
+  } else if (event.key === 'Home') {
+    event.preventDefault()
+    resetInspectorWidth()
+  }
+}
+
+function onTimelineSplitterKeydown(event: KeyboardEvent): void {
+  const step = event.shiftKey ? 40 : 16
+  if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    timelineHeight.value = clampTimelineHeight(
+      timelineHeight.value + step,
+      window.innerHeight
+    )
+    savePanelSize(TIMELINE_HEIGHT_KEY, timelineHeight.value)
+  } else if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    timelineHeight.value = clampTimelineHeight(
+      timelineHeight.value - step,
+      window.innerHeight
+    )
+    savePanelSize(TIMELINE_HEIGHT_KEY, timelineHeight.value)
+  } else if (event.key === 'Home') {
+    event.preventDefault()
+    resetTimelineHeight()
+  }
+}
+
+function onWindowResize(): void {
+  inspectorWidth.value = clampInspectorWidth(
+    inspectorWidth.value,
+    window.innerWidth
+  )
+  timelineHeight.value = clampTimelineHeight(
+    timelineHeight.value,
+    window.innerHeight
+  )
+}
 
 const currentTag = computed(
   () =>
@@ -146,7 +307,11 @@ function onVisibilityChange(): void {
 function onKeydown(event: KeyboardEvent): void {
   if (showTour.value || showTemplates.value) return
   const target = event.target as HTMLElement | null
-  if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) {
+  if (
+    target &&
+    (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+      target.getAttribute('role') === 'separator')
+  ) {
     return
   }
 
@@ -252,18 +417,27 @@ function onKeydown(event: KeyboardEvent): void {
 
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('resize', onWindowResize)
   document.addEventListener('visibilitychange', onVisibilityChange)
 })
 
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('resize', onWindowResize)
   document.removeEventListener('visibilitychange', onVisibilityChange)
+  stopResize()
   flushPending()
 })
 </script>
 
 <template>
-  <div class="app">
+  <div
+    class="app"
+    :class="{
+      'is-resizing-col': resizingPanel === 'inspector',
+      'is-resizing-row': resizingPanel === 'timeline'
+    }"
+  >
     <header class="topbar">
       <div class="brand">dudes <span>studio</span></div>
       <ProjectBar :editor="editor" :projects="projects" />
@@ -292,14 +466,49 @@ onUnmounted(() => {
         <PixelCanvas :editor="editor" />
       </section>
 
-      <aside class="inspector">
+      <div
+        class="splitter splitter-vertical"
+        :class="{ dragging: resizingPanel === 'inspector' }"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Ширина правой панели"
+        :aria-valuenow="inspectorWidth"
+        :aria-valuemin="MIN_INSPECTOR_WIDTH"
+        :aria-valuemax="MAX_INSPECTOR_WIDTH"
+        tabindex="0"
+        title="Потяни, чтобы изменить ширину панели (двойной клик — сбросить)"
+        @pointerdown="startInspectorResize"
+        @dblclick="resetInspectorWidth"
+        @keydown="onInspectorSplitterKeydown"
+      />
+
+      <aside class="inspector" :style="{ width: `${inspectorWidth}px` }">
         <AnimationPreview :editor="editor" />
         <PalettePanel :editor="editor" />
         <IssuesPanel :editor="editor" />
       </aside>
     </main>
 
-    <TimelinePanel :editor="editor" />
+    <div
+      class="splitter splitter-horizontal"
+      :class="{ dragging: resizingPanel === 'timeline' }"
+      role="separator"
+      aria-orientation="horizontal"
+      aria-label="Высота таймлайна"
+      :aria-valuenow="timelineHeight"
+      :aria-valuemin="MIN_TIMELINE_HEIGHT"
+      :aria-valuemax="MAX_TIMELINE_HEIGHT"
+      tabindex="0"
+      title="Потяни, чтобы изменить высоту таймлайна (двойной клик — сбросить)"
+      @pointerdown="startTimelineResize"
+      @dblclick="resetTimelineHeight"
+      @keydown="onTimelineSplitterKeydown"
+    />
+
+    <TimelinePanel
+      :editor="editor"
+      :style="{ height: `${timelineHeight}px` }"
+    />
 
     <TemplatePicker
       :open="showTemplates"

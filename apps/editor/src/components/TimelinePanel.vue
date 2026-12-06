@@ -321,14 +321,17 @@ async function importActiveStrip(event: Event): Promise<void> {
 .timeline {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--border);
+  flex: 0 0 auto;
+  min-height: 0;
   background: var(--surface);
   user-select: none;
+  overflow: hidden;
 }
 
 .timeline-bar {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   flex-wrap: wrap;
   gap: 8px;
   padding: 8px 14px;
@@ -393,7 +396,9 @@ async function importActiveStrip(event: Event): Promise<void> {
 }
 
 .matrix-wrap {
-  overflow-x: auto;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   padding: 6px 12px 10px;
 }
 

@@ -48,6 +48,18 @@ button {
   min-height: 0;
 }
 
+.app.is-resizing-col,
+.app.is-resizing-col * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+.app.is-resizing-row,
+.app.is-resizing-row * {
+  cursor: row-resize !important;
+  user-select: none !important;
+}
+
 .topbar {
   display: flex;
   align-items: center;
@@ -149,10 +161,96 @@ button {
   display: flex;
 }
 
+.splitter {
+  position: relative;
+  flex: 0 0 auto;
+  background: transparent;
+  touch-action: none;
+  z-index: 5;
+}
+
+.splitter::before,
+.splitter::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  transition: background 120ms ease, opacity 120ms ease, box-shadow 120ms ease;
+}
+
+.splitter::before {
+  background: var(--border);
+}
+
+.splitter::after {
+  border-radius: 99px;
+  background: #4b4f66;
+  opacity: 0.7;
+}
+
+.splitter:hover::before,
+.splitter:focus-visible::before,
+.splitter.dragging::before {
+  background: var(--accent);
+}
+
+.splitter:hover::after,
+.splitter:focus-visible::after,
+.splitter.dragging::after {
+  background: var(--accent);
+  opacity: 1;
+  box-shadow: 0 0 10px rgb(250 204 21 / 45%);
+}
+
+.splitter:focus-visible {
+  outline: none;
+}
+
+.splitter-vertical {
+  width: 7px;
+  margin: 0 -3px;
+  cursor: col-resize;
+}
+
+.splitter-vertical::before {
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 1px;
+}
+
+.splitter-vertical::after {
+  top: 50%;
+  left: 2px;
+  width: 3px;
+  height: 36px;
+  transform: translateY(-50%);
+}
+
+.splitter-horizontal {
+  height: 7px;
+  margin: -3px 0;
+  cursor: row-resize;
+}
+
+.splitter-horizontal::before {
+  left: 0;
+  right: 0;
+  top: 3px;
+  height: 1px;
+}
+
+.splitter-horizontal::after {
+  left: 50%;
+  top: 2px;
+  width: 36px;
+  height: 3px;
+  transform: translateX(-50%);
+}
+
 .inspector {
+  flex: 0 0 auto;
   width: 284px;
   padding: 12px 14px;
-  border-left: 1px solid var(--border);
   background: #0f1016;
   display: flex;
   flex-direction: column;
@@ -179,6 +277,6 @@ button {
 
 @media (max-width: 900px) {
   .inspector {
-    width: 210px;
+    min-width: 200px;
   }
 }

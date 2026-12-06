@@ -311,14 +311,14 @@ onUnmounted(stop)
 
 .preview-frame canvas {
   width: 100%;
-  max-width: 180px;
+  max-width: 300px;
   aspect-ratio: 1;
   image-rendering: pixelated;
 }
 
 .motion-buttons {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   gap: 5px;
   margin-top: 10px;
 }
