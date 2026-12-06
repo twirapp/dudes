@@ -413,16 +413,13 @@ async function importActiveStrip(event: Event): Promise<void> {
 .matrix-wrap {
   flex: 1;
   min-height: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 6px 12px 8px;
+  overflow: auto;
+  padding: 6px 12px 10px;
 }
 
 .matrix {
   display: grid;
-  height: 100%;
   grid-template-columns: 196px repeat(9, minmax(56px, 1fr));
-  grid-template-rows: 22px minmax(36px, 1.75fr) repeat(5, minmax(22px, 1fr));
   gap: 3px;
   min-width: 720px;
 }
@@ -442,7 +439,7 @@ async function importActiveStrip(event: Event): Promise<void> {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 100%;
+  height: 24px;
   border: 1px solid color-mix(in srgb, var(--tag-color) 45%, transparent);
   border-bottom: 2px solid var(--tag-color);
   border-radius: 4px 4px 0 0;
@@ -475,17 +472,13 @@ async function importActiveStrip(event: Event): Promise<void> {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 2px;
-  height: 100%;
-  min-height: 0;
   padding: 3px;
   border: 1px solid transparent;
   border-radius: 5px;
   background: var(--surface-2);
   color: var(--muted);
   cursor: pointer;
-  overflow: hidden;
 }
 
 .frame-head.active {
@@ -495,29 +488,23 @@ async function importActiveStrip(event: Event): Promise<void> {
 }
 
 .thumb-box {
-  height: min(64px, calc(100% - 14px));
-  min-height: 18px;
-  aspect-ratio: 1;
-  width: auto;
-  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
   border-radius: 4px;
   background: repeating-conic-gradient(#2a2a33 0% 25%, #1d1d24 0% 50%) 50% / 8px 8px;
   overflow: hidden;
 }
 
 .frame-num {
-  flex-shrink: 0;
   font-family: var(--mono);
   font-size: 11px;
-  line-height: 1;
 }
 
 .layer-header {
   display: flex;
   align-items: center;
   gap: 4px;
-  height: 100%;
-  min-height: 0;
+  height: 30px;
   padding: 0 6px;
   border: 1px solid transparent;
   border-radius: 4px;
@@ -580,8 +567,7 @@ async function importActiveStrip(event: Event): Promise<void> {
 .cel-cell {
   display: grid;
   place-items: center;
-  height: 100%;
-  min-height: 0;
+  height: 30px;
   padding: 0;
   border: 1px solid rgb(255 255 255 / 5%);
   border-radius: 4px;
