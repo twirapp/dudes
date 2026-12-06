@@ -5,6 +5,7 @@ import { createDocument, FRAME_TAGS } from '@twirapp/dudes-sprite'
 
 import AnimationPreview from './components/AnimationPreview.vue'
 import ContextBar from './components/ContextBar.vue'
+import EditorTour from './components/EditorTour.vue'
 import IssuesPanel from './components/IssuesPanel.vue'
 import PalettePanel from './components/PalettePanel.vue'
 import PixelCanvas from './components/PixelCanvas.vue'
@@ -17,10 +18,12 @@ import { useProjects } from './composables/useProjects.js'
 import { idbStorage } from './lib/storage.js'
 import { loadTemplate } from './lib/templates.js'
 import type { TemplateId } from './lib/templates.js'
+import { hasSeenTour, markTourSeen } from './lib/tour.js'
 
 const editor = useEditor(createDocument('Untitled'))
 const projects = useProjects(idbStorage)
 const showTemplates = ref(false)
+const showTour = ref(false)
 const templateLoading = ref(false)
 const templateError = ref('')
 
@@ -40,12 +43,26 @@ onMounted(async () => {
     const doc = await projects.open(latest.id)
     if (doc) {
       editor.replaceDocument(doc)
+      if (!hasSeenTour()) showTour.value = true
       return
     }
   }
 
   showTemplates.value = true
 })
+
+function openTour(): void {
+  showTour.value = true
+}
+
+function closeTour(): void {
+  showTour.value = false
+  markTourSeen()
+}
+
+function maybeStartTour(): void {
+  if (!hasSeenTour()) showTour.value = true
+}
 
 function openTemplates(): void {
   templateError.value = ''
@@ -60,6 +77,7 @@ async function ensureProject(): Promise<void> {
 async function closeTemplates(): Promise<void> {
   showTemplates.value = false
   await ensureProject()
+  maybeStartTour()
 }
 
 async function startBlank(): Promise<void> {
@@ -80,6 +98,7 @@ async function startBlank(): Promise<void> {
 
   showTemplates.value = false
   editor.replaceDocument(doc)
+  maybeStartTour()
 }
 
 async function selectTemplate(id: TemplateId): Promise<void> {
@@ -98,6 +117,7 @@ async function selectTemplate(id: TemplateId): Promise<void> {
 
     editor.replaceDocument(doc)
     showTemplates.value = false
+    maybeStartTour()
   } catch (cause) {
     templateError.value =
       cause instanceof Error ? cause.message : String(cause)
@@ -124,6 +144,7 @@ function onVisibilityChange(): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
+  if (showTour.value || showTemplates.value) return
   const target = event.target as HTMLElement | null
   if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) {
     return
@@ -249,6 +270,9 @@ onUnmounted(() => {
       <button type="button" class="templates-button" @click="openTemplates">
         Templates
       </button>
+      <button type="button" class="tour-trigger" title="Краткий тур по редактору" @click="openTour">
+        ? Тур
+      </button>
       <div class="topbar-meta">
         {{ editor.activeLayer.value }} · {{ currentTag }} #{{ editor.activeFrame.value }} · 32×32
       </div>
@@ -264,7 +288,7 @@ onUnmounted(() => {
     <main class="studio-body">
       <ToolDock :editor="editor" />
 
-      <section class="stage">
+      <section class="stage" data-tour="canvas">
         <PixelCanvas :editor="editor" />
       </section>
 
@@ -285,5 +309,7 @@ onUnmounted(() => {
       @blank="startBlank"
       @close="closeTemplates"
     />
+
+    <EditorTour :open="showTour" @close="closeTour" />
   </div>
 </template>

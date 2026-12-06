@@ -94,7 +94,7 @@ async function importActiveStrip(event: Event): Promise<void> {
 </script>
 
 <template>
-  <section class="timeline">
+  <section class="timeline" data-tour="timeline">
     <div class="timeline-bar">
       <div class="bar-group">
         <button type="button" class="tb-btn" title="Previous frame (,)" @click="props.editor.stepFrame(-1)">◀</button>

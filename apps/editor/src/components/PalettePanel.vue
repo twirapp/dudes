@@ -39,7 +39,7 @@ function onSwatchContext(color: string): void {
 </script>
 
 <template>
-  <div class="panel-block">
+  <div class="panel-block" data-tour="palette">
     <div class="pal-header">
       <h2>Palette</h2>
       <button

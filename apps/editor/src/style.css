@@ -95,6 +95,24 @@ button {
   color: var(--accent-strong);
 }
 
+.tour-trigger {
+  padding: 5px 10px;
+  border: 1px solid rgb(250 204 21 / 40%);
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tour-trigger:hover {
+  border-color: var(--accent);
+  background: rgb(250 204 21 / 20%);
+}
+
 .save-error {
   display: flex;
   align-items: center;

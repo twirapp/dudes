@@ -115,7 +115,7 @@ watch(
 </script>
 
 <template>
-  <div class="project-bar">
+  <div class="project-bar" data-tour="export">
     <input
       class="name-input"
       :value="props.editor.doc.value.name"

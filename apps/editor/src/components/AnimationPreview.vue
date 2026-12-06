@@ -206,7 +206,7 @@ onUnmounted(stop)
 </script>
 
 <template>
-  <div class="panel-block">
+  <div class="panel-block" data-tour="preview">
     <div class="preview-header">
       <h2>Preview</h2>
       <button

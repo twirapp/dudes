@@ -26,7 +26,7 @@ const tools: ToolDef[] = [
 </script>
 
 <template>
-  <aside class="tool-dock" aria-label="Tools">
+  <aside class="tool-dock" aria-label="Tools" data-tour="tools">
     <div class="tool-list">
       <button
         v-for="item in tools"
