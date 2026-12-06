@@ -278,7 +278,8 @@ watch(
     () => props.editor.visibleLayers.value,
     () => props.editor.selectionMask.value,
     () => props.editor.floatingSelection.value,
-    () => props.editor.brushSize.value
+    () => props.editor.brushSize.value,
+    () => props.editor.showGrid.value
   ],
   draw
 )
@@ -336,7 +337,6 @@ onUnmounted(() => {
           @pointercancel="onPointerUp"
           @pointerleave="onPointerLeave"
         />
-        <div v-if="props.editor.showGrid.value" class="pixel-grid" />
       </div>
     </div>
 
@@ -426,16 +426,6 @@ onUnmounted(() => {
 
 .canvas-viewport.panning .pixel-canvas {
   cursor: grabbing;
-}
-
-.pixel-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 7%) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 7%) 1px, transparent 1px);
-  background-size: calc(100% / 32) calc(100% / 32);
 }
 
 .canvas-statusbar {

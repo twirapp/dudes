@@ -327,6 +327,7 @@ defineExpose({
 
     <main class="studio-body">
       <ToolDock :editor="editor" />
+      <PalettePanel :editor="editor" />
 
       <section class="stage">
         <PixelCanvas :editor="editor" />
@@ -350,7 +351,6 @@ defineExpose({
 
       <aside class="inspector" :style="{ width: `${layout.inspectorWidth.value}px` }">
         <AnimationPreview :editor="editor" />
-        <PalettePanel :editor="editor" />
         <IssuesPanel :editor="editor" />
       </aside>
     </main>

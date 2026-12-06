@@ -12,7 +12,6 @@ import IconSlash from '~icons/lucide/slash'
 import IconSquare from '~icons/lucide/square'
 import IconCircle from '~icons/lucide/circle'
 import IconContrast from '~icons/lucide/contrast'
-import IconArrowRightLeft from '~icons/lucide/arrow-right-left'
 import type { Editor, EditorTool } from '../composables/useEditor.js'
 
 const props = defineProps<{ editor: Editor }>()
@@ -56,33 +55,6 @@ const tools: ToolDef[] = [
         <span class="key">{{ item.shortcut }}</span>
       </button>
     </div>
-
-    <div class="color-stack">
-      <div class="swatch-pair" title="Foreground (LMB) / Background (RMB)">
-        <span
-          class="bg-swatch"
-          :class="{ transparent: props.editor.secondaryColor.value === 'transparent' }"
-          :style="
-            props.editor.secondaryColor.value !== 'transparent'
-              ? { background: props.editor.secondaryColor.value }
-              : undefined
-          "
-        />
-        <span
-          class="fg-swatch"
-          :style="{ background: props.editor.palette.value[0] }"
-        />
-      </div>
-      <button
-        type="button"
-        class="swap-btn"
-        title="Swap FG/BG colors (X)"
-        aria-label="Swap FG/BG colors"
-        @click="props.editor.swapColors()"
-      >
-        <IconArrowRightLeft class="ico" aria-hidden="true" />
-      </button>
-    </div>
   </aside>
 </template>
 
@@ -91,9 +63,8 @@ const tools: ToolDef[] = [
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   width: 60px;
+  min-height: 0;
   padding: 8px 6px;
   border-right: 1px solid var(--border);
   background: var(--surface);
@@ -147,65 +118,5 @@ const tools: ToolDef[] = [
 
 .dock-btn.active .key {
   color: var(--accent-strong);
-}
-
-.color-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
-  width: 100%;
-}
-
-.swatch-pair {
-  position: relative;
-  width: 34px;
-  height: 34px;
-}
-
-.fg-swatch,
-.bg-swatch {
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid rgb(255 255 255 / 35%);
-  border-radius: 4px;
-}
-
-.fg-swatch {
-  top: 0;
-  left: 0;
-  z-index: 2;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 50%);
-}
-
-.bg-swatch {
-  right: 0;
-  bottom: 0;
-  z-index: 1;
-}
-
-.bg-swatch.transparent {
-  background: repeating-conic-gradient(#555 0% 25%, #222 0% 50%) 50% / 8px 8px;
-}
-
-.swap-btn {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 22px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--surface-2);
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.swap-btn:hover {
-  border-color: var(--muted);
-  color: var(--text);
 }
 </style>

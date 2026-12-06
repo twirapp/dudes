@@ -161,15 +161,6 @@ const hasSelection = computed(() => Boolean(props.editor.selectionMask.value))
       <button
         type="button"
         class="ctx-btn"
-        :class="{ active: props.editor.showGrid.value }"
-        title="Toggle pixel grid"
-        @click="props.editor.showGrid.value = !props.editor.showGrid.value"
-      >
-        Grid
-      </button>
-      <button
-        type="button"
-        class="ctx-btn"
         :class="{ active: props.editor.showCollider.value }"
         title="Toggle Twir collider guide (8,3 16×22)"
         @click="props.editor.showCollider.value = !props.editor.showCollider.value"

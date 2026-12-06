@@ -46,6 +46,20 @@ let lastState: PreviewVisualState = {
 }
 let offscreen: HTMLCanvasElement | null = null
 
+const PREVIEW_CELLS = 32
+
+function drawChecker(
+  context: CanvasRenderingContext2D,
+  cell: number
+): void {
+  for (let y = 0; y < PREVIEW_CELLS; y++) {
+    for (let x = 0; x < PREVIEW_CELLS; x++) {
+      context.fillStyle = (x + y) % 2 === 0 ? '#24242c' : '#16161c'
+      context.fillRect(x * cell, y * cell, cell, cell)
+    }
+  }
+}
+
 function drawToContext(
   context: CanvasRenderingContext2D,
   width: number,
@@ -53,27 +67,32 @@ function drawToContext(
   state: PreviewVisualState,
   showGround: boolean
 ): void {
-  const scale = width / 32
+  const cell = width / PREVIEW_CELLS
   context.imageSmoothingEnabled = false
   context.clearRect(0, 0, width, height)
+  drawChecker(context, cell)
 
   if (showGround) {
-    const groundY = Math.round(28 * scale)
+    const groundY = 28 * cell
     context.fillStyle = 'rgba(255, 255, 255, 0.14)'
-    context.fillRect(0, groundY, width, Math.max(1, Math.round(scale / 2)))
+    context.fillRect(0, groundY, width, Math.max(1, cell / 2))
 
     if (state.groundOffsetX !== 0) {
       context.fillStyle = 'rgba(255, 255, 255, 0.25)'
       const step = 8
-      for (let gx = -step; gx < 32 + step; gx += step) {
-        const px = Math.round(((gx + state.groundOffsetX) % 32 + 32) % 32 * scale)
-        context.fillRect(px, groundY, Math.max(2, Math.round(scale * 2)), Math.max(1, Math.round(scale / 2)))
+      for (let gx = -step; gx < PREVIEW_CELLS + step; gx += step) {
+        const px = Math.round(
+          (((gx + state.groundOffsetX) % PREVIEW_CELLS + PREVIEW_CELLS) %
+            PREVIEW_CELLS) *
+            cell
+        )
+        context.fillRect(px, groundY, cell * 2, Math.max(1, cell / 2))
       }
     }
   }
 
   context.save()
-  const dy = Math.round(state.offsetY * scale)
+  const dy = state.offsetY * cell
   if (state.flipX) {
     context.translate(width, dy)
     context.scale(-1, 1)
@@ -328,11 +347,7 @@ onUnmounted(stop)
   place-items: center;
   padding: 8px;
   border-radius: 8px;
-  background: repeating-conic-gradient(
-      #24242c 0% 25%,
-      #16161c 0% 50%
-    )
-    50% / 14px 14px;
+  background: #16161c;
 }
 
 .preview-frame canvas {

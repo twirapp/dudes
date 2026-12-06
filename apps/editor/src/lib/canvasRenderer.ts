@@ -293,6 +293,17 @@ export function createCanvasRenderer() {
     context.restore()
   }
 
+  function drawPixelGrid(context: CanvasRenderingContext2D): void {
+    context.save()
+    context.fillStyle = 'rgb(255 255 255 / 7%)'
+    for (let i = 1; i < FRAME_SIZE; i++) {
+      const p = i * CANVAS_SCALE
+      context.fillRect(p, 0, 1, CANVAS_PX)
+      context.fillRect(0, p, CANVAS_PX, 1)
+    }
+    context.restore()
+  }
+
   function drawHoverCursor(
     context: CanvasRenderingContext2D,
     editor: Editor,
@@ -427,6 +438,7 @@ export function createCanvasRenderer() {
     }
 
     drawHoverCursor(context, editor, overlay)
+    if (editor.showGrid.value) drawPixelGrid(context)
   }
 
   return { render }
