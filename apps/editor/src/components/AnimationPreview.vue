@@ -1,31 +1,73 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 
+import { FRAME_TAG_NAMES, renderFrame } from '@twirapp/dudes-sprite'
+import type { Editor, PreviewMode } from '../composables/useEditor.js'
 import {
-  FRAME_TAG_NAMES,
-  frameAt,
-  frameAtTag,
-  renderFrame
-} from '@twirapp/dudes-sprite'
-import type { Editor } from '../composables/useEditor.js'
+  resolvePreviewState,
+  type PreviewVisualState
+} from '../lib/previewMotion.js'
 
 const props = defineProps<{ editor: Editor }>()
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 const actualCanvas = ref<HTMLCanvasElement | null>(null)
 
+const quickAnimations: { mode: PreviewMode; label: string; title: string }[] = [
+  { mode: 'walk-left', label: '← Идёт', title: 'Зацикленная ходьба влево' },
+  { mode: 'walk-right', label: 'Идёт →', title: 'Зацикленная ходьба вправо' },
+  { mode: 'jump-loop', label: '⤒ Прыгает', title: 'Зацикленный прыжок (jump → fall → land)' }
+]
+
 let rafId = 0
 let startedAt = 0
-let lastFrame = 0
+let lastState: PreviewVisualState = {
+  frame: 0,
+  flipX: false,
+  offsetY: 0,
+  groundOffsetX: 0
+}
 let offscreen: HTMLCanvasElement | null = null
 
-function resolveFrame(elapsedMs: number): number {
-  const mode = props.editor.previewMode.value
-  if (mode === 'all') return frameAt(elapsedMs)
-  return frameAtTag(mode, elapsedMs, props.editor.previewFps.value)
+function drawToContext(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  state: PreviewVisualState,
+  showGround: boolean
+): void {
+  const scale = width / 32
+  context.imageSmoothingEnabled = false
+  context.clearRect(0, 0, width, height)
+
+  if (showGround) {
+    const groundY = Math.round(28 * scale)
+    context.fillStyle = 'rgba(255, 255, 255, 0.14)'
+    context.fillRect(0, groundY, width, Math.max(1, Math.round(scale / 2)))
+
+    if (state.groundOffsetX !== 0) {
+      context.fillStyle = 'rgba(255, 255, 255, 0.25)'
+      const step = 8
+      for (let gx = -step; gx < 32 + step; gx += step) {
+        const px = Math.round(((gx + state.groundOffsetX) % 32 + 32) % 32 * scale)
+        context.fillRect(px, groundY, Math.max(2, Math.round(scale * 2)), Math.max(1, Math.round(scale / 2)))
+      }
+    }
+  }
+
+  context.save()
+  const dy = Math.round(state.offsetY * scale)
+  if (state.flipX) {
+    context.translate(width, dy)
+    context.scale(-1, 1)
+    context.drawImage(offscreen!, 0, 0, width, height)
+  } else {
+    context.drawImage(offscreen!, 0, dy, width, height)
+  }
+  context.restore()
 }
 
-function draw(frame: number): void {
+function draw(state: PreviewVisualState): void {
   const element = canvas.value
   if (!element) return
   const context = element.getContext('2d')
@@ -37,12 +79,12 @@ function draw(frame: number): void {
     offscreen.height = 32
   }
 
-  lastFrame = frame
+  lastState = state
   const image = new ImageData(
     new Uint8ClampedArray(
       renderFrame(
         props.editor.doc.value,
-        frame,
+        state.frame,
         props.editor.doc.value.colors,
         props.editor.visibleLayers.value
       )
@@ -52,21 +94,34 @@ function draw(frame: number): void {
   )
   offscreen.getContext('2d')!.putImageData(image, 0, 0)
 
-  context.imageSmoothingEnabled = false
-  context.clearRect(0, 0, element.width, element.height)
-  context.drawImage(offscreen, 0, 0, element.width, element.height)
+  const mode = props.editor.previewMode.value
+  const showGround =
+    mode === 'walk-left' || mode === 'walk-right' || mode === 'jump-loop'
+
+  drawToContext(context, element.width, element.height, state, showGround)
 
   const mini = actualCanvas.value?.getContext('2d')
   if (mini) {
-    mini.imageSmoothingEnabled = false
-    mini.clearRect(0, 0, 32, 32)
-    mini.drawImage(offscreen, 0, 0, 32, 32)
+    drawToContext(mini, 32, 32, state, false)
   }
+}
+
+function selectQuickAnimation(mode: PreviewMode): void {
+  props.editor.previewMode.value = mode
+  props.editor.isPlaying.value = true
+  startedAt = 0
+  draw(resolvePreviewState(mode, 0, props.editor.previewFps.value))
 }
 
 function loop(now: number): void {
   if (!startedAt) startedAt = now
-  draw(resolveFrame(now - startedAt))
+  draw(
+    resolvePreviewState(
+      props.editor.previewMode.value,
+      now - startedAt,
+      props.editor.previewFps.value
+    )
+  )
   rafId = requestAnimationFrame(loop)
 }
 
@@ -88,7 +143,12 @@ watch(
     if (playing) start()
     else {
       stop()
-      draw(props.editor.activeFrame.value)
+      draw({
+        frame: props.editor.activeFrame.value,
+        flipX: props.editor.previewMode.value === 'walk-left',
+        offsetY: 0,
+        groundOffsetX: 0
+      })
     }
   }
 )
@@ -101,9 +161,24 @@ watch(
   ],
   () => {
     if (props.editor.isPlaying.value && startedAt) {
-      draw(resolveFrame(performance.now() - startedAt))
+      draw(
+        resolvePreviewState(
+          props.editor.previewMode.value,
+          performance.now() - startedAt,
+          props.editor.previewFps.value
+        )
+      )
     } else {
-      draw(props.editor.isPlaying.value ? lastFrame : props.editor.activeFrame.value)
+      draw(
+        props.editor.isPlaying.value
+          ? lastState
+          : {
+              frame: props.editor.activeFrame.value,
+              flipX: props.editor.previewMode.value === 'walk-left',
+              offsetY: 0,
+              groundOffsetX: 0
+            }
+      )
     }
   }
 )
@@ -112,13 +187,26 @@ watch(
   [() => props.editor.previewMode.value, () => props.editor.previewFps.value],
   () => {
     startedAt = 0
-    draw(resolveFrame(0))
+    draw(
+      resolvePreviewState(
+        props.editor.previewMode.value,
+        0,
+        props.editor.previewFps.value
+      )
+    )
   }
 )
 
 onMounted(() => {
   if (props.editor.isPlaying.value) start()
-  else draw(props.editor.activeFrame.value)
+  else {
+    draw({
+      frame: props.editor.activeFrame.value,
+      flipX: false,
+      offsetY: 0,
+      groundOffsetX: 0
+    })
+  }
 })
 onUnmounted(stop)
 </script>
@@ -146,15 +234,36 @@ onUnmounted(stop)
       </div>
     </div>
 
+    <div class="motion-buttons">
+      <button
+        v-for="item in quickAnimations"
+        :key="item.mode"
+        type="button"
+        class="motion-btn"
+        :class="{
+          active:
+            props.editor.isPlaying.value &&
+            props.editor.previewMode.value === item.mode
+        }"
+        :title="item.title"
+        @click="selectQuickAnimation(item.mode)"
+      >
+        {{ item.label }}
+      </button>
+    </div>
+
     <div class="preview-controls">
       <select
         v-model="props.editor.previewMode.value"
         class="tag-select"
-        aria-label="Animation tag"
+        aria-label="Animation mode"
       >
         <option value="all">all (engine)</option>
+        <option value="walk-left">walk left (loop)</option>
+        <option value="walk-right">walk right (loop)</option>
+        <option value="jump-loop">jump cycle (loop)</option>
         <option v-for="tag in FRAME_TAG_NAMES" :key="tag" :value="tag">
-          {{ tag }}
+          tag: {{ tag }}
         </option>
       </select>
 
@@ -252,11 +361,41 @@ onUnmounted(stop)
   color: var(--muted);
 }
 
+.motion-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.motion-btn {
+  padding: 5px 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.motion-btn:hover {
+  border-color: var(--muted);
+}
+
+.motion-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
 .preview-controls {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .tag-select {

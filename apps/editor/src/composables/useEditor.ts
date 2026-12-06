@@ -30,7 +30,6 @@ import {
   writePixel
 } from '@twirapp/dudes-sprite'
 import type {
-  FrameTag,
   Layer,
   Rgba,
   SpriteDocument,
@@ -38,6 +37,7 @@ import type {
 } from '@twirapp/dudes-sprite'
 
 import { PALETTE_PRESETS } from '../lib/palettes.js'
+import type { PreviewMode } from '../lib/previewMotion.js'
 import {
   bresenhamPoints,
   brushOffsets,
@@ -49,6 +49,8 @@ import {
   type Point
 } from '../lib/pixelPerfect.js'
 import { useHistory } from './useHistory.js'
+
+export type { PreviewMode }
 
 export type EditorTool =
   | 'marquee'
@@ -64,7 +66,6 @@ export type EditorTool =
   | 'shading'
 
 export type ShapeTool = 'line' | 'rect' | 'ellipse'
-export type PreviewMode = 'all' | FrameTag
 
 export interface SelectionBounds {
   x: number
