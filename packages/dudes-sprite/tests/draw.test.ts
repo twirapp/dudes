@@ -2,11 +2,15 @@ import { expect, it } from 'vitest'
 
 import {
   createDocument,
+  desaturateLayer,
   drawEllipse,
   drawLine,
   drawRect,
   fillArea,
-  getPixel
+  getPixel,
+  replaceColor,
+  setPixel,
+  validateDocument
 } from '../src/index.js'
 
 const RED = 0xff0000ff
@@ -57,4 +61,17 @@ it('flood fill is a no-op for the same color', () => {
   fillArea(doc, 'body', 0, 0, 0, RED)
 
   expect(doc.layers.body[0]).toEqual(before)
+})
+
+it('replaces non-contiguous colors and desaturates a layer to grayscale', () => {
+  const doc = createDocument('T')
+  setPixel(doc, 'body', 0, 1, 1, RED)
+  setPixel(doc, 'body', 0, 20, 20, RED)
+
+  replaceColor(doc, 'body', 0, RED, BLUE)
+  expect(getPixel(doc, 'body', 0, 1, 1)).toBe(BLUE)
+  expect(getPixel(doc, 'body', 0, 20, 20)).toBe(BLUE)
+
+  desaturateLayer(doc, 'body')
+  expect(validateDocument(doc)).toEqual([])
 })

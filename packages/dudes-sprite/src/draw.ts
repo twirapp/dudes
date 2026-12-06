@@ -137,3 +137,39 @@ export function fillArea(
     stack.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1])
   }
 }
+
+export function replaceColor(
+  doc: SpriteDocument,
+  layer: Layer,
+  frame: number,
+  targetColor: Rgba,
+  replacementColor: Rgba
+): void {
+  assertLayer(layer)
+  assertFrame(frame)
+  if (targetColor === replacementColor) return
+
+  const data = doc.layers[layer][frame]
+  for (let y = 0; y < 32; y++) {
+    for (let x = 0; x < 32; x++) {
+      if (readPixel(data, x, y) === targetColor) {
+        writePixel(data, x, y, replacementColor)
+      }
+    }
+  }
+}
+
+export function desaturateLayer(doc: SpriteDocument, layer: Layer): void {
+  assertLayer(layer)
+  for (const data of doc.layers[layer]) {
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] === 0) continue
+      const lum = Math.round(
+        0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]
+      )
+      data[i] = lum
+      data[i + 1] = lum
+      data[i + 2] = lum
+    }
+  }
+}

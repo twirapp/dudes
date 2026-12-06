@@ -9,10 +9,14 @@ import {
   frameAtTag,
   getFrameTag,
   getPixel,
+  isCelEmpty,
   isLayerEmpty,
   mirrorFrame,
+  mirrorLayerFrame,
+  rotateLayerFrame,
   setPixel,
-  shiftFrame
+  shiftFrame,
+  shiftLayerFrame
 } from '../src/index.js'
 
 const RED = 0xff0000ff
@@ -114,4 +118,23 @@ it('resolves frame tags and animates within a single tag', () => {
   expect([0, 249, 250, 500].map((t) => frameAtTag('run', t, 4))).toEqual([
     6, 6, 7, 8
   ])
+})
+
+it('supports single-cel empty checks, shift, mirror, and 90-degree rotation', () => {
+  const doc = createDocument('T')
+  expect(isCelEmpty(doc, 'eyes', 0)).toBe(true)
+
+  setPixel(doc, 'eyes', 0, 1, 2, RED)
+  setPixel(doc, 'body', 0, 1, 2, BLUE)
+  expect(isCelEmpty(doc, 'eyes', 0)).toBe(false)
+
+  shiftLayerFrame(doc, 'eyes', 0, 2, 1)
+  expect(getPixel(doc, 'eyes', 0, 3, 3)).toBe(RED)
+  expect(getPixel(doc, 'body', 0, 1, 2)).toBe(BLUE)
+
+  mirrorLayerFrame(doc, 'eyes', 0, 'horizontal')
+  expect(getPixel(doc, 'eyes', 0, 28, 3)).toBe(RED)
+
+  rotateLayerFrame(doc, 'eyes', 0, 'cw')
+  expect(getPixel(doc, 'eyes', 0, 28, 28)).toBe(RED)
 })
