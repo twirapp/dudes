@@ -1,4 +1,5 @@
-:root {
+:root,
+.dudes-editor {
   --bg: #0b0c10;
   --surface: #13141b;
   --surface-2: #1b1d26;
@@ -46,6 +47,16 @@ button {
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.dudes-editor.is-embedded {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
 }
 
 .app.is-resizing-col,

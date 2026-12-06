@@ -1,10 +1,14 @@
 import { computed, ref, shallowRef, type ComputedRef, type Ref } from 'vue'
 
 import {
+  applyRecipe,
   clearFrame,
   copyFrame,
   copyLayerFrame,
+  createDocument,
   desaturateLayer,
+  documentFromRecipe,
+  documentToRecipe,
   drawEllipse,
   drawLine,
   drawRect,
@@ -33,6 +37,7 @@ import type {
   Layer,
   Rgba,
   SpriteDocument,
+  SpriteRecipe,
   ValidationIssue
 } from '@twirapp/dudes-sprite'
 
@@ -199,6 +204,8 @@ export interface Editor {
   pasteActiveFrame: () => boolean
   fixBodyGrayscale: () => void
   importActiveLayerStrip: (png: Uint8Array) => void
+  applySpriteRecipe: (recipe: SpriteRecipe, mode?: 'overlay' | 'replace') => void
+  exportRecipe: () => SpriteRecipe
   undo: () => void
   redo: () => void
   saveFrameAndNext: () => boolean
@@ -1116,6 +1123,35 @@ export function useEditor(initial: SpriteDocument): Editor {
     touch()
   }
 
+  function applySpriteRecipe(
+    recipe: SpriteRecipe,
+    mode: 'overlay' | 'replace' = 'replace'
+  ): void {
+    if (floatingSelection.value) commitFloatingSelection()
+    selectionMask.value = null
+    history.push(doc.value)
+    try {
+      if (mode === 'replace') {
+        const next = documentFromRecipe(
+          recipe,
+          createDocument(recipe.name ?? doc.value.name)
+        )
+        doc.value = next
+      } else {
+        applyRecipe(doc.value, recipe)
+      }
+    } catch (cause) {
+      const previous = history.undo(doc.value)
+      if (previous) doc.value = previous
+      throw cause
+    }
+    touch()
+  }
+
+  function exportRecipe(): SpriteRecipe {
+    return documentToRecipe(doc.value)
+  }
+
   function undo(): void {
     floatingSelection.value = null
     const previous = history.undo(doc.value)
@@ -1247,6 +1283,8 @@ export function useEditor(initial: SpriteDocument): Editor {
     pasteActiveFrame,
     fixBodyGrayscale,
     importActiveLayerStrip,
+    applySpriteRecipe,
+    exportRecipe,
     undo,
     redo,
     saveFrameAndNext,

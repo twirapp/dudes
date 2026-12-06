@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-import { createDocument } from '@twirapp/dudes-sprite'
+import {
+  createDocument,
+  type SpriteDocument,
+  type SpriteRecipe
+} from '@twirapp/dudes-sprite'
 
 import type { Projects } from '../composables/useProjects.js'
 import type { Editor } from '../composables/useEditor.js'
@@ -14,7 +18,16 @@ import {
   readFileBytes
 } from '../lib/files.js'
 
-const props = defineProps<{ editor: Editor; projects: Projects }>()
+const props = defineProps<{
+  editor: Editor
+  projects?: Projects
+  saveLabel?: string
+}>()
+
+const emit = defineEmits<{
+  save: [payload: { doc: SpriteDocument; recipe: SpriteRecipe; zipBytes: Uint8Array }]
+  exportZip: [payload: { doc: SpriteDocument; zipBytes: Uint8Array }]
+}>()
 
 const fileInput = ref<HTMLInputElement | null>(null)
 const error = ref('')
@@ -29,10 +42,11 @@ function rename(event: Event): void {
   const value = (event.target as HTMLInputElement).value
   props.editor.setName(value)
   error.value = ''
-  void props.projects.saveNow(props.editor.doc.value)
+  if (props.projects) void props.projects.saveNow(props.editor.doc.value)
 }
 
 async function newProject(): Promise<void> {
+  if (!props.projects) return
   error.value = ''
   if (!(await props.projects.flush(props.editor.doc.value))) {
     error.value = props.projects.error.value ?? 'Could not save the project'
@@ -49,6 +63,7 @@ async function newProject(): Promise<void> {
 }
 
 async function openProject(event: Event): Promise<void> {
+  if (!props.projects) return
   const id = (event.target as HTMLSelectElement).value
   if (!id || id === props.projects.currentId.value) return
 
@@ -63,6 +78,7 @@ async function openProject(event: Event): Promise<void> {
 }
 
 async function removeProject(): Promise<void> {
+  if (!props.projects) return
   const id = props.projects.currentId.value
   if (!id) return
   if (!window.confirm('Delete this project?')) return
@@ -76,6 +92,22 @@ function exportProject(): void {
     assertExportable(props.editor.doc.value)
     const bytes = exportPackageBytes(props.editor.doc.value)
     downloadBytes(bytes, packageFileName(props.editor.doc.value.name))
+    emit('exportZip', { doc: props.editor.doc.value, zipBytes: bytes })
+    error.value = ''
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : String(cause)
+  }
+}
+
+function saveToHost(): void {
+  try {
+    assertExportable(props.editor.doc.value)
+    const bytes = exportPackageBytes(props.editor.doc.value)
+    emit('save', {
+      doc: props.editor.doc.value,
+      recipe: props.editor.exportRecipe(),
+      zipBytes: bytes
+    })
     error.value = ''
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : String(cause)
@@ -90,11 +122,13 @@ async function importProject(event: Event): Promise<void> {
   try {
     const doc = await importPackageBytes(await readFileBytes(file))
 
-    if (!(await props.projects.flush(props.editor.doc.value))) {
-      throw new Error(props.projects.error.value ?? 'Could not save the project')
-    }
-    if (!(await props.projects.create(doc.name, doc))) {
-      throw new Error(props.projects.error.value ?? 'Could not create the project')
+    if (props.projects) {
+      if (!(await props.projects.flush(props.editor.doc.value))) {
+        throw new Error(props.projects.error.value ?? 'Could not save the project')
+      }
+      if (!(await props.projects.create(doc.name, doc))) {
+        throw new Error(props.projects.error.value ?? 'Could not create the project')
+      }
     }
 
     props.editor.replaceDocument(doc)
@@ -107,7 +141,7 @@ async function importProject(event: Event): Promise<void> {
 }
 
 watch(
-  () => props.projects.currentId.value,
+  () => props.projects?.currentId.value,
   () => {
     error.value = ''
   }
@@ -123,25 +157,27 @@ watch(
       @change="rename"
     />
 
-    <select
-      class="project-select"
-      :value="props.projects.currentId.value ?? ''"
-      aria-label="Open project"
-      @change="openProject"
-    >
-      <option
-        v-for="project in props.projects.projects.value"
-        :key="project.id"
-        :value="project.id"
+    <template v-if="props.projects">
+      <select
+        class="project-select"
+        :value="props.projects.currentId.value ?? ''"
+        aria-label="Open project"
+        @change="openProject"
       >
-        {{ project.name }}
-      </option>
-    </select>
+        <option
+          v-for="project in props.projects.projects.value"
+          :key="project.id"
+          :value="project.id"
+        >
+          {{ project.name }}
+        </option>
+      </select>
 
-    <button type="button" class="bar-button" @click="newProject">New</button>
-    <button type="button" class="bar-button" @click="removeProject">
-      Delete
-    </button>
+      <button type="button" class="bar-button" @click="newProject">New</button>
+      <button type="button" class="bar-button" @click="removeProject">
+        Delete
+      </button>
+    </template>
 
     <button
       type="button"
@@ -159,8 +195,20 @@ watch(
     />
 
     <button
+      v-if="props.saveLabel"
       type="button"
       class="bar-button primary"
+      :disabled="Boolean(firstError)"
+      :title="firstError || props.saveLabel"
+      @click="saveToHost"
+    >
+      {{ props.saveLabel }}
+    </button>
+
+    <button
+      type="button"
+      class="bar-button"
+      :class="{ primary: !props.saveLabel }"
       :disabled="Boolean(firstError)"
       :title="firstError || 'Export dude package'"
       @click="exportProject"

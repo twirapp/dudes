@@ -259,3 +259,43 @@ it('supports symmetry, shading, cel ops, and grayscale auto-fix', () => {
     editor.issues.value.some((i) => i.code === 'body-not-grayscale')
   ).toBe(false)
 })
+
+it('applies SpriteRecipe in replace and overlay modes with undo support', () => {
+  editor.setColor('#FFFFFF')
+  editor.beginStroke()
+  editor.paint(1, 1)
+  editor.endStroke()
+
+  editor.applySpriteRecipe(
+    {
+      version: 1,
+      name: 'Crown',
+      palette: { Y: '#FACC15' },
+      ops: [{ op: 'pixel', layer: 'hat', frame: 0, x: 15, y: 5, color: 'Y' }]
+    },
+    'overlay'
+  )
+
+  expect(editor.doc.value.name).toBe('Crown')
+  expect(getPixel(editor.doc.value, 'body', 0, 1, 1)).toBe(parseHexColor('#FFFFFF'))
+  expect(getPixel(editor.doc.value, 'hat', 0, 15, 5)).toBe(parseHexColor('#FACC15'))
+
+  const exported = editor.exportRecipe()
+  expect(exported.version).toBe(1)
+  expect(exported.ops.length).toBeGreaterThanOrEqual(2)
+
+  editor.undo()
+  expect(getPixel(editor.doc.value, 'hat', 0, 15, 5)).toBe(0)
+
+  editor.applySpriteRecipe(
+    {
+      version: 1,
+      name: 'Fresh',
+      palette: { G: '#969696' },
+      ops: [{ op: 'rect', layer: 'body', frame: 0, x: 10, y: 10, width: 4, height: 4, color: 'G' }]
+    },
+    'replace'
+  )
+  expect(getPixel(editor.doc.value, 'body', 0, 1, 1)).toBe(0)
+  expect(getPixel(editor.doc.value, 'body', 0, 10, 10)).toBe(parseHexColor('#969696'))
+})
