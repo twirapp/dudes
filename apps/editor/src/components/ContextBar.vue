@@ -21,7 +21,7 @@ const hasSelection = computed(() => Boolean(props.editor.selectionMask.value))
 </script>
 
 <template>
-  <div class="context-bar">
+  <div class="context-bar" data-tour="context">
     <!-- Tool-specific options -->
     <div v-if="showBrushSize" class="ctx-group">
       <span class="ctx-label">Size</span>
@@ -80,24 +80,23 @@ const hasSelection = computed(() => Boolean(props.editor.selectionMask.value))
 
     <!-- Symmetry -->
     <div class="ctx-group">
-      <span class="ctx-label">Sym</span>
       <button
         type="button"
         class="ctx-btn"
         :class="{ active: props.editor.symmetryX.value }"
-        title="Horizontal Mirror (vertical axis)"
+        title="Зеркальная симметрия по горизонтали (лево ↔ право)"
         @click="props.editor.symmetryX.value = !props.editor.symmetryX.value"
       >
-        X |
+        Зеркало ↔
       </button>
       <button
         type="button"
         class="ctx-btn"
         :class="{ active: props.editor.symmetryY.value }"
-        title="Vertical Mirror (horizontal axis)"
+        title="Зеркальная симметрия по вертикали (верх ↕ низ)"
         @click="props.editor.symmetryY.value = !props.editor.symmetryY.value"
       >
-        Y —
+        Зеркало ↕
       </button>
     </div>
 

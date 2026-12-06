@@ -7,8 +7,8 @@ import {
   TOUR_STORAGE_KEY
 } from '../src/lib/tour.js'
 
-it('defines a concise 6-step tour with unique ids and targets', () => {
-  expect(TOUR_STEPS.length).toBe(6)
+it('defines a concise 7-step tour with unique ids and targets', () => {
+  expect(TOUR_STEPS.length).toBe(7)
   const ids = new Set(TOUR_STEPS.map((s) => s.id))
   const targets = new Set(TOUR_STEPS.map((s) => s.target))
   expect(ids.size).toBe(TOUR_STEPS.length)
