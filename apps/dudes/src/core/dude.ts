@@ -172,13 +172,14 @@ export class Dude {
     frameTag: DudeSpriteFrameTag,
     force = false
   ): Promise<void> {
+    if (this.currentFrameTag === frameTag && !force) return
+
     const dudeSprite = this.textureProvider.getTexture(
       this.config.sprite.name,
       frameTag
     )
     if (!dudeSprite) return
 
-    if (this.currentFrameTag === frameTag && !force) return
     this.currentFrameTag = frameTag
 
     if (this.sprite) {
@@ -270,7 +271,10 @@ export class Dude {
 
     this.view.position.set(newPosition.x, newPosition.y)
 
-    if (this.velocity.y > 0) {
+    if (
+      this.velocity.y > 0 &&
+      this.currentFrameTag !== DudesFrameTags.fall
+    ) {
       this.playAnimation(DudesFrameTags.fall)
     }
 
@@ -283,12 +287,17 @@ export class Dude {
       if (this.scale <= this.settings.settings.dude.growMaxScale) {
         this.updateScale(0.1)
 
-        if (isCollidingMore) {
-          this.updateDirection(Direction.Right)
+        const rightBound = this.view.x + (Collider.Width / 2) * this.scale
+        const leftBound = this.view.x - (Collider.Width / 2) * this.scale
+
+        if (rightBound >= width) {
+          this.view.x = width - (Collider.Width / 2) * this.scale
+          this.updateDirection(Direction.Left)
         }
 
-        if (isCollidingLess) {
-          this.updateDirection(Direction.Left)
+        if (leftBound <= 0) {
+          this.view.x = (Collider.Width / 2) * this.scale
+          this.updateDirection(Direction.Right)
         }
       }
 
@@ -356,7 +365,7 @@ export class Dude {
 
   updateDirection(direction?: number): void {
     this.direction =
-      direction ?? Math.random() > 0.5 ? Direction.Right : Direction.Left
+      direction ?? (Math.random() > 0.5 ? Direction.Right : Direction.Left)
   }
 
   updateColor(layer: DudesLayer, color: string): void {
