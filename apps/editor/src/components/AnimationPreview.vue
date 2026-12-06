@@ -7,17 +7,12 @@ import {
   frameAtTag,
   renderFrame
 } from '@twirapp/dudes-sprite'
-import type { FrameTag } from '@twirapp/dudes-sprite'
 import type { Editor } from '../composables/useEditor.js'
 
 const props = defineProps<{ editor: Editor }>()
 
-type PreviewMode = 'all' | FrameTag
-
 const canvas = ref<HTMLCanvasElement | null>(null)
-const mode = ref<PreviewMode>('all')
-const fps = ref(6)
-const playing = ref(true)
+const actualCanvas = ref<HTMLCanvasElement | null>(null)
 
 let rafId = 0
 let startedAt = 0
@@ -25,8 +20,9 @@ let lastFrame = 0
 let offscreen: HTMLCanvasElement | null = null
 
 function resolveFrame(elapsedMs: number): number {
-  if (mode.value === 'all') return frameAt(elapsedMs)
-  return frameAtTag(mode.value, elapsedMs, fps.value)
+  const mode = props.editor.previewMode.value
+  if (mode === 'all') return frameAt(elapsedMs)
+  return frameAtTag(mode, elapsedMs, props.editor.previewFps.value)
 }
 
 function draw(frame: number): void {
@@ -59,6 +55,13 @@ function draw(frame: number): void {
   context.imageSmoothingEnabled = false
   context.clearRect(0, 0, element.width, element.height)
   context.drawImage(offscreen, 0, 0, element.width, element.height)
+
+  const mini = actualCanvas.value?.getContext('2d')
+  if (mini) {
+    mini.imageSmoothingEnabled = false
+    mini.clearRect(0, 0, 32, 32)
+    mini.drawImage(offscreen, 0, 0, 32, 32)
+  }
 }
 
 function loop(now: number): void {
@@ -79,29 +82,44 @@ function stop(): void {
   rafId = 0
 }
 
-function togglePlay(): void {
-  playing.value = !playing.value
-  if (playing.value) start()
-  else stop()
-}
-
 watch(
-  [() => props.editor.revision.value, () => props.editor.visibleLayers.value],
-  () => {
-    if (playing.value && startedAt) {
-      draw(resolveFrame(performance.now() - startedAt))
-    } else {
-      draw(lastFrame)
+  () => props.editor.isPlaying.value,
+  (playing) => {
+    if (playing) start()
+    else {
+      stop()
+      draw(props.editor.activeFrame.value)
     }
   }
 )
 
-watch([mode, fps], () => {
-  startedAt = 0
-  draw(resolveFrame(0))
-})
+watch(
+  [
+    () => props.editor.revision.value,
+    () => props.editor.visibleLayers.value,
+    () => props.editor.activeFrame.value
+  ],
+  () => {
+    if (props.editor.isPlaying.value && startedAt) {
+      draw(resolveFrame(performance.now() - startedAt))
+    } else {
+      draw(props.editor.isPlaying.value ? lastFrame : props.editor.activeFrame.value)
+    }
+  }
+)
 
-onMounted(start)
+watch(
+  [() => props.editor.previewMode.value, () => props.editor.previewFps.value],
+  () => {
+    startedAt = 0
+    draw(resolveFrame(0))
+  }
+)
+
+onMounted(() => {
+  if (props.editor.isPlaying.value) start()
+  else draw(props.editor.activeFrame.value)
+})
 onUnmounted(stop)
 </script>
 
@@ -109,26 +127,46 @@ onUnmounted(stop)
   <div class="panel-block">
     <div class="preview-header">
       <h2>Preview</h2>
-      <button type="button" class="play-toggle" @click="togglePlay">
-        {{ playing ? 'Pause' : 'Play' }}
+      <button
+        type="button"
+        class="play-toggle"
+        @click="props.editor.isPlaying.value = !props.editor.isPlaying.value"
+      >
+        {{ props.editor.isPlaying.value ? 'Pause' : 'Play' }}
       </button>
     </div>
 
-    <div class="preview-frame">
-      <canvas ref="canvas" :width="128" :height="128" />
+    <div class="preview-row">
+      <div class="preview-frame">
+        <canvas ref="canvas" :width="128" :height="128" />
+      </div>
+      <div class="actual-box" title="Actual size 1:1 (32×32)">
+        <canvas ref="actualCanvas" :width="32" :height="32" />
+        <span>1:1</span>
+      </div>
     </div>
 
     <div class="preview-controls">
-      <select v-model="mode" class="tag-select" aria-label="Animation tag">
+      <select
+        v-model="props.editor.previewMode.value"
+        class="tag-select"
+        aria-label="Animation tag"
+      >
         <option value="all">all (engine)</option>
         <option v-for="tag in FRAME_TAG_NAMES" :key="tag" :value="tag">
           {{ tag }}
         </option>
       </select>
 
-      <label v-if="mode !== 'all'" class="fps-row">
-        <span>{{ fps }} fps</span>
-        <input v-model.number="fps" type="range" min="1" max="20" step="1" />
+      <label v-if="props.editor.previewMode.value !== 'all'" class="fps-row">
+        <span>{{ props.editor.previewFps.value }} fps</span>
+        <input
+          v-model.number="props.editor.previewFps.value"
+          type="range"
+          min="1"
+          max="24"
+          step="1"
+        />
       </label>
     </div>
   </div>
@@ -139,7 +177,7 @@ onUnmounted(stop)
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 
 .preview-header h2 {
@@ -162,23 +200,56 @@ onUnmounted(stop)
   color: var(--text);
 }
 
+.preview-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
 .preview-frame {
+  flex: 1;
   display: grid;
   place-items: center;
-  padding: 8px;
+  padding: 6px;
   border-radius: 8px;
   background: repeating-conic-gradient(
       #24242c 0% 25%,
       #16161c 0% 50%
     )
-    50% / 16px 16px;
+    50% / 14px 14px;
 }
 
-canvas {
+.preview-frame canvas {
   width: 100%;
   max-width: 128px;
   aspect-ratio: 1;
   image-rendering: pixelated;
+}
+
+.actual-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 6px;
+  background: repeating-conic-gradient(
+      #24242c 0% 25%,
+      #16161c 0% 50%
+    )
+    50% / 8px 8px;
+}
+
+.actual-box canvas {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.actual-box span {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--muted);
 }
 
 .preview-controls {

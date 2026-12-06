@@ -203,3 +203,59 @@ it('shifts, mirrors, copies, pastes, clears, and imports a layer strip', () => {
   editor.importActiveLayerStrip(layerToStrip(sourceDoc, 'hat'))
   expect(getPixel(editor.doc.value, 'hat', 2, 7, 8)).toBe(parseHexColor('#FF0000'))
 })
+
+it('supports marquee selection, lift/move/commit, cut/paste, and lock guard', () => {
+  editor.setColor('#FFFFFF')
+  editor.beginStroke()
+  editor.paint(2, 2)
+  editor.endStroke()
+
+  editor.selectRect(1, 1, 3, 3)
+  expect(editor.selectionBounds.value).toEqual({ x: 1, y: 1, width: 3, height: 3 })
+
+  expect(editor.liftSelection()).toBe(true)
+  editor.moveFloatingSelection(4, 5)
+  editor.commitFloatingSelection()
+
+  expect(getPixel(editor.doc.value, 'body', 0, 2, 2)).toBe(0)
+  expect(getPixel(editor.doc.value, 'body', 0, 6, 7)).toBe(parseHexColor('#FFFFFF'))
+
+  expect(editor.cutSelection()).toBe(true)
+  expect(getPixel(editor.doc.value, 'body', 0, 6, 7)).toBe(0)
+  expect(editor.pasteSelection()).toBe(true)
+  editor.commitFloatingSelection()
+  expect(getPixel(editor.doc.value, 'body', 0, 6, 7)).toBe(parseHexColor('#FFFFFF'))
+
+  editor.toggleLayerLock('body')
+  editor.beginStroke()
+  editor.paint(0, 0)
+  editor.endStroke()
+  expect(getPixel(editor.doc.value, 'body', 0, 0, 0)).toBe(0)
+})
+
+it('supports symmetry, shading, cel ops, and grayscale auto-fix', () => {
+  editor.symmetryX.value = true
+  editor.setColor('#808080')
+  editor.beginStroke()
+  editor.paint(2, 4)
+  editor.endStroke()
+  expect(getPixel(editor.doc.value, 'body', 0, 29, 4)).toBe(parseHexColor('#808080'))
+
+  editor.symmetryX.value = false
+  editor.setTool('shading')
+  editor.shadingStep.value = 16
+  editor.beginStroke('primary')
+  editor.paint(2, 4)
+  editor.endStroke()
+  expect(getPixel(editor.doc.value, 'body', 0, 2, 4)).toBe(parseHexColor('#909090'))
+
+  expect(editor.duplicateCelToNext()).toBe(true)
+  expect(editor.activeFrame.value).toBe(1)
+  expect(getPixel(editor.doc.value, 'body', 1, 2, 4)).toBe(parseHexColor('#909090'))
+
+  setPixel(editor.doc.value, 'body', 0, 10, 10, parseHexColor('#FF0000'))
+  editor.fixBodyGrayscale()
+  expect(
+    editor.issues.value.some((i) => i.code === 'body-not-grayscale')
+  ).toBe(false)
+})

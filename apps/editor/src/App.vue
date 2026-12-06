@@ -4,14 +4,14 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { createDocument, FRAME_TAGS } from '@twirapp/dudes-sprite'
 
 import AnimationPreview from './components/AnimationPreview.vue'
-import FrameStrip from './components/FrameStrip.vue'
+import ContextBar from './components/ContextBar.vue'
 import IssuesPanel from './components/IssuesPanel.vue'
-import LayerPanel from './components/LayerPanel.vue'
 import PalettePanel from './components/PalettePanel.vue'
 import PixelCanvas from './components/PixelCanvas.vue'
 import ProjectBar from './components/ProjectBar.vue'
 import TemplatePicker from './components/TemplatePicker.vue'
-import ToolsPanel from './components/ToolsPanel.vue'
+import TimelinePanel from './components/TimelinePanel.vue'
+import ToolDock from './components/ToolDock.vue'
 import { useEditor } from './composables/useEditor.js'
 import { useProjects } from './composables/useProjects.js'
 import { idbStorage } from './lib/storage.js'
@@ -138,44 +138,95 @@ function onKeydown(event: KeyboardEvent): void {
       else editor.undo()
       return
     }
+    if (key === 'y') {
+      event.preventDefault()
+      editor.redo()
+      return
+    }
+    if (key === 'a') {
+      event.preventDefault()
+      editor.selectAll()
+      return
+    }
+    if (key === 'd') {
+      event.preventDefault()
+      editor.clearSelection()
+      return
+    }
     if (key === 'c') {
       event.preventDefault()
-      editor.copyActiveFrame()
+      if (!editor.copySelection()) editor.copyActiveCel()
+      return
+    }
+    if (key === 'x') {
+      event.preventDefault()
+      editor.cutSelection()
       return
     }
     if (key === 'v') {
       event.preventDefault()
-      editor.pasteActiveFrame()
+      if (!editor.pasteSelection()) editor.pasteActiveCel()
       return
     }
     return
   }
 
-  if (event.altKey) {
-    if (event.key === 'ArrowLeft') {
+  if (event.key === 'Escape') {
+    editor.clearSelection()
+    return
+  }
+
+  if (event.key === 'Delete' || event.key === 'Backspace') {
+    if (editor.selectionMask.value || editor.floatingSelection.value) {
       event.preventDefault()
-      editor.shiftActiveFrame(-1, 0)
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault()
-      editor.shiftActiveFrame(1, 0)
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      editor.shiftActiveFrame(0, -1)
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      editor.shiftActiveFrame(0, 1)
+      editor.deleteSelection()
     }
     return
   }
 
-  if (key === 'b') editor.setTool('brush')
-  if (key === 'e') editor.setTool('eraser')
-  if (key === 'f') editor.setTool('fill')
-  if (key === 'i') editor.setTool('eyedropper')
-  if (key === 'l') editor.setTool('line')
-  if (key === 'r') editor.setTool('rect')
-  if (key === 'o') editor.setTool('ellipse')
-  if (key === 'g') editor.showGrid.value = !editor.showGrid.value
+  if (event.key === 'Enter') {
+    if (editor.floatingSelection.value) {
+      event.preventDefault()
+      editor.commitFloatingSelection()
+      return
+    }
+    event.preventDefault()
+    editor.isPlaying.value = !editor.isPlaying.value
+    return
+  }
+
+  if (
+    event.key === 'ArrowLeft' ||
+    event.key === 'ArrowRight' ||
+    event.key === 'ArrowUp' ||
+    event.key === 'ArrowDown'
+  ) {
+    const dx = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
+    const dy = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0
+    if (editor.selectionMask.value || editor.floatingSelection.value || event.altKey) {
+      event.preventDefault()
+      if (event.shiftKey) editor.shiftActiveFrame(dx, dy)
+      else editor.shiftActiveLayer(dx, dy)
+    }
+    return
+  }
+
+  if (key === 'm') editor.setTool('marquee')
+  else if (key === 'w') editor.setTool('wand')
+  else if (key === 'v') editor.setTool('move')
+  else if (key === 'b') editor.setTool('brush')
+  else if (key === 'e') editor.setTool('eraser')
+  else if (key === 'g') editor.setTool('fill')
+  else if (key === 'i') editor.setTool('eyedropper')
+  else if (key === 'l') editor.setTool('line')
+  else if (key === 'u') editor.setTool('rect')
+  else if (key === 'o') editor.setTool('ellipse')
+  else if (key === 'd') editor.setTool('shading')
+  else if (key === 'x') editor.swapColors()
+  else if (event.key === '[') editor.setBrushSize(editor.brushSize.value - 1)
+  else if (event.key === ']') editor.setBrushSize(editor.brushSize.value + 1)
+  else if (event.key === ',') editor.stepFrame(-1)
+  else if (event.key === '.') editor.stepFrame(1)
 }
 
 onMounted(() => {
@@ -193,38 +244,38 @@ onUnmounted(() => {
 <template>
   <div class="app">
     <header class="topbar">
-      <div class="brand">dudes <span>editor</span></div>
+      <div class="brand">dudes <span>studio</span></div>
       <ProjectBar :editor="editor" :projects="projects" />
       <button type="button" class="templates-button" @click="openTemplates">
         Templates
       </button>
       <div class="topbar-meta">
-        {{ currentTag }} · frame {{ editor.activeFrame.value }} · 32×32
+        {{ editor.activeLayer.value }} · {{ currentTag }} #{{ editor.activeFrame.value }} · 32×32
       </div>
     </header>
+
+    <ContextBar :editor="editor" />
 
     <p v-if="projects.error.value" class="save-error">
       Autosave failed: {{ projects.error.value }}. Export a backup.
       <button type="button" @click="projects.clearError()">×</button>
     </p>
 
-    <main class="workspace">
-      <aside class="side">
-        <LayerPanel :editor="editor" />
-      </aside>
+    <main class="studio-body">
+      <ToolDock :editor="editor" />
 
       <section class="stage">
         <PixelCanvas :editor="editor" />
-        <FrameStrip :editor="editor" />
       </section>
 
-      <aside class="side right">
+      <aside class="inspector">
         <AnimationPreview :editor="editor" />
-        <ToolsPanel :editor="editor" />
         <PalettePanel :editor="editor" />
         <IssuesPanel :editor="editor" />
       </aside>
     </main>
+
+    <TimelinePanel :editor="editor" />
 
     <TemplatePicker
       :open="showTemplates"

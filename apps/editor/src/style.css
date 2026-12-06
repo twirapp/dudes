@@ -1,12 +1,12 @@
 :root {
-  --bg: #0b0b0e;
-  --surface: #121218;
-  --surface-2: #1a1a22;
-  --border: #26262f;
+  --bg: #0b0c10;
+  --surface: #13141b;
+  --surface-2: #1b1d26;
+  --border: #282a36;
   --text: #ededf2;
-  --muted: #8b8b9a;
+  --muted: #8b8d9e;
   --accent: #facc15;
-  --accent-soft: rgb(250 204 21 / 10%);
+  --accent-soft: rgb(250 204 21 / 12%);
   --accent-strong: #ffe066;
   --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
   color-scheme: dark;
@@ -20,11 +20,12 @@ html,
 body,
 #app {
   height: 100%;
+  overflow: hidden;
 }
 
 body {
   margin: 0;
-  background: radial-gradient(circle at 50% -20%, #1c1c26 0%, var(--bg) 55%);
+  background: var(--bg);
   color: var(--text);
   font-family:
     'Inter',
@@ -32,7 +33,7 @@ body {
     system-ui,
     -apple-system,
     sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -50,32 +51,22 @@ button {
 .topbar {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 14px 20px;
+  gap: 14px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--border);
-  background: rgb(11 11 14 / 80%);
-  backdrop-filter: blur(12px);
+  background: #0e0f15;
 }
 
 .brand {
   font-family: var(--mono);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .brand span {
   color: var(--accent);
-}
-
-.project-name {
-  padding: 4px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--muted);
 }
 
 .topbar-meta {
@@ -84,7 +75,8 @@ button {
   font-size: 11px;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
 .templates-button {
@@ -108,7 +100,7 @@ button {
   align-items: center;
   gap: 8px;
   margin: 0;
-  padding: 7px 20px;
+  padding: 6px 14px;
   border-bottom: 1px solid rgb(248 113 113 / 30%);
   background: rgb(248 113 113 / 10%);
   color: #fca5a5;
@@ -124,53 +116,41 @@ button {
   cursor: pointer;
 }
 
-.workspace {
-  display: grid;
-  grid-template-columns: 210px minmax(0, 1fr) 236px;
-  gap: 16px;
+.studio-body {
+  display: flex;
   flex: 1;
   min-height: 0;
-  padding: 16px 20px 20px;
-}
-
-.side {
-  min-height: 0;
-  overflow: auto;
-}
-
-.side.right {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  overflow: auto;
+  overflow: hidden;
 }
 
 .stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 12px;
+  display: flex;
+}
+
+.inspector {
+  width: 248px;
+  padding: 10px 12px;
+  border-left: 1px solid var(--border);
+  background: #0f1016;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  min-height: 0;
-}
-
-.stage .canvas-shell {
-  flex: 0 1 auto;
-}
-
-.stage .frame-strip {
-  width: min(100%, 720px);
+  gap: 10px;
+  overflow-y: auto;
 }
 
 .panel-block {
-  padding: 12px;
+  padding: 10px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--surface);
 }
 
 .panel-block h2 {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 600;
@@ -180,11 +160,7 @@ button {
 }
 
 @media (max-width: 900px) {
-  .workspace {
-    grid-template-columns: 150px minmax(0, 1fr);
-  }
-
-  .side.right {
-    grid-column: 1 / -1;
+  .inspector {
+    width: 210px;
   }
 }
