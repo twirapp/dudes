@@ -21,21 +21,9 @@ import TemplatePicker from './components/TemplatePicker.vue'
 import TimelinePanel from './components/TimelinePanel.vue'
 import ToolDock from './components/ToolDock.vue'
 import { useEditor } from './composables/useEditor.js'
+import { useEditorShortcuts } from './composables/useEditorShortcuts.js'
+import { usePanelLayout } from './composables/usePanelLayout.js'
 import { useProjects } from './composables/useProjects.js'
-import {
-  clampInspectorWidth,
-  clampTimelineHeight,
-  DEFAULT_INSPECTOR_WIDTH,
-  DEFAULT_TIMELINE_HEIGHT,
-  INSPECTOR_WIDTH_KEY,
-  loadPanelSize,
-  MAX_INSPECTOR_WIDTH,
-  MAX_TIMELINE_HEIGHT,
-  MIN_INSPECTOR_WIDTH,
-  MIN_TIMELINE_HEIGHT,
-  savePanelSize,
-  TIMELINE_HEIGHT_KEY
-} from './lib/layout.js'
 import { idbStorage } from './lib/storage.js'
 import { loadTemplate } from './lib/templates.js'
 import type { TemplateId } from './lib/templates.js'
@@ -92,171 +80,22 @@ function buildInitialDoc(): SpriteDocument {
 
 const editor = useEditor(buildInitialDoc())
 const projects = useProjects(idbStorage)
+const layout = usePanelLayout()
+
 const showTemplatesModal = ref(false)
 const showTourModal = ref(false)
 const showRecipeModal = ref(false)
 const templateLoading = ref(false)
 const templateError = ref('')
 
-const inspectorWidth = ref(
-  loadPanelSize(
-    INSPECTOR_WIDTH_KEY,
-    DEFAULT_INSPECTOR_WIDTH,
-    (v) =>
-      clampInspectorWidth(
-        v,
-        typeof window !== 'undefined' ? window.innerWidth : undefined
-      )
-  )
-)
-const timelineHeight = ref(
-  loadPanelSize(
-    TIMELINE_HEIGHT_KEY,
-    DEFAULT_TIMELINE_HEIGHT,
-    (v) =>
-      clampTimelineHeight(
-        v,
-        typeof window !== 'undefined' ? window.innerHeight : undefined
-      )
-  )
-)
-const timelineCollapsed = ref(false)
-const resizingPanel = ref<'inspector' | 'timeline' | null>(null)
-let resizeStartPos = 0
-let resizeStartSize = 0
-
-function startInspectorResize(event: PointerEvent): void {
-  if (event.button !== 0) return
-  event.preventDefault()
-  resizingPanel.value = 'inspector'
-  resizeStartPos = event.clientX
-  resizeStartSize = inspectorWidth.value
-  window.addEventListener('pointermove', onResizeMove)
-  window.addEventListener('pointerup', stopResize)
-  window.addEventListener('pointercancel', stopResize)
-}
-
-function startTimelineResize(event: PointerEvent): void {
-  if (event.button !== 0) return
-  event.preventDefault()
-  if (timelineCollapsed.value) {
-    timelineCollapsed.value = false
-    timelineHeight.value = clampTimelineHeight(
-      MIN_TIMELINE_HEIGHT,
-      window.innerHeight
-    )
+useEditorShortcuts({
+  editor,
+  isBlocked: () =>
+    showTourModal.value || showTemplatesModal.value || showRecipeModal.value,
+  onEscapeBlocked: () => {
+    if (showRecipeModal.value) showRecipeModal.value = false
   }
-  resizingPanel.value = 'timeline'
-  resizeStartPos = event.clientY
-  resizeStartSize = timelineHeight.value
-  window.addEventListener('pointermove', onResizeMove)
-  window.addEventListener('pointerup', stopResize)
-  window.addEventListener('pointercancel', stopResize)
-}
-
-function onResizeMove(event: PointerEvent): void {
-  if (resizingPanel.value === 'inspector') {
-    const delta = resizeStartPos - event.clientX
-    inspectorWidth.value = clampInspectorWidth(
-      resizeStartSize + delta,
-      window.innerWidth
-    )
-  } else if (resizingPanel.value === 'timeline') {
-    const delta = resizeStartPos - event.clientY
-    timelineHeight.value = clampTimelineHeight(
-      resizeStartSize + delta,
-      window.innerHeight
-    )
-  }
-}
-
-function stopResize(): void {
-  if (resizingPanel.value === 'inspector') {
-    savePanelSize(INSPECTOR_WIDTH_KEY, inspectorWidth.value)
-  } else if (resizingPanel.value === 'timeline') {
-    savePanelSize(TIMELINE_HEIGHT_KEY, timelineHeight.value)
-  }
-  resizingPanel.value = null
-  window.removeEventListener('pointermove', onResizeMove)
-  window.removeEventListener('pointerup', stopResize)
-  window.removeEventListener('pointercancel', stopResize)
-}
-
-function resetInspectorWidth(): void {
-  inspectorWidth.value = clampInspectorWidth(
-    DEFAULT_INSPECTOR_WIDTH,
-    window.innerWidth
-  )
-  savePanelSize(INSPECTOR_WIDTH_KEY, inspectorWidth.value)
-}
-
-function resetTimelineHeight(): void {
-  timelineCollapsed.value = false
-  timelineHeight.value = clampTimelineHeight(
-    DEFAULT_TIMELINE_HEIGHT,
-    window.innerHeight
-  )
-  savePanelSize(TIMELINE_HEIGHT_KEY, timelineHeight.value)
-}
-
-function toggleTimelineCollapse(): void {
-  timelineCollapsed.value = !timelineCollapsed.value
-}
-
-function onInspectorSplitterKeydown(event: KeyboardEvent): void {
-  const step = event.shiftKey ? 40 : 16
-  if (event.key === 'ArrowLeft') {
-    event.preventDefault()
-    inspectorWidth.value = clampInspectorWidth(
-      inspectorWidth.value + step,
-      window.innerWidth
-    )
-    savePanelSize(INSPECTOR_WIDTH_KEY, inspectorWidth.value)
-  } else if (event.key === 'ArrowRight') {
-    event.preventDefault()
-    inspectorWidth.value = clampInspectorWidth(
-      inspectorWidth.value - step,
-      window.innerWidth
-    )
-    savePanelSize(INSPECTOR_WIDTH_KEY, inspectorWidth.value)
-  } else if (event.key === 'Home') {
-    event.preventDefault()
-    resetInspectorWidth()
-  }
-}
-
-function onTimelineSplitterKeydown(event: KeyboardEvent): void {
-  const step = event.shiftKey ? 40 : 16
-  if (event.key === 'ArrowUp') {
-    event.preventDefault()
-    timelineHeight.value = clampTimelineHeight(
-      timelineHeight.value + step,
-      window.innerHeight
-    )
-    savePanelSize(TIMELINE_HEIGHT_KEY, timelineHeight.value)
-  } else if (event.key === 'ArrowDown') {
-    event.preventDefault()
-    timelineHeight.value = clampTimelineHeight(
-      timelineHeight.value - step,
-      window.innerHeight
-    )
-    savePanelSize(TIMELINE_HEIGHT_KEY, timelineHeight.value)
-  } else if (event.key === 'Home') {
-    event.preventDefault()
-    resetTimelineHeight()
-  }
-}
-
-function onWindowResize(): void {
-  inspectorWidth.value = clampInspectorWidth(
-    inspectorWidth.value,
-    window.innerWidth
-  )
-  timelineHeight.value = clampTimelineHeight(
-    timelineHeight.value,
-    window.innerHeight
-  )
-}
+})
 
 const currentTag = computed(
   () =>
@@ -270,44 +109,16 @@ const currentTag = computed(
 watch(
   () => props.initialDocument,
   (next) => {
-    if (!next) return
-    editor.replaceDocument(cloneDocument(next))
+    if (next) editor.replaceDocument(cloneDocument(next))
   }
 )
 
 watch(
   () => props.initialRecipe,
   (next) => {
-    if (!next) return
-    editor.replaceDocument(documentFromRecipe(next))
+    if (next) editor.replaceDocument(documentFromRecipe(next))
   }
 )
-
-onMounted(async () => {
-  if (props.initialDocument || props.initialRecipe) {
-    maybeStartTour()
-    return
-  }
-
-  if (useLocalProjects.value) {
-    await projects.refresh()
-    const latest = projects.projects.value[0]
-    if (latest) {
-      const doc = await projects.open(latest.id)
-      if (doc) {
-        editor.replaceDocument(doc)
-        maybeStartTour()
-        return
-      }
-    }
-  }
-
-  if (props.showTemplates) {
-    showTemplatesModal.value = true
-  } else {
-    maybeStartTour()
-  }
-})
 
 function openTour(): void {
   showTourModal.value = true
@@ -408,133 +219,33 @@ function onVisibilityChange(): void {
   if (document.visibilityState === 'hidden') flushPending()
 }
 
-function onKeydown(event: KeyboardEvent): void {
-  if (showTourModal.value || showTemplatesModal.value || showRecipeModal.value) {
-    if (event.key === 'Escape' && showRecipeModal.value) {
-      showRecipeModal.value = false
-    }
-    return
-  }
-  const target = event.target as HTMLElement | null
-  if (
-    target &&
-    (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
-      target.getAttribute('role') === 'separator')
-  ) {
-    return
-  }
-
-  const key = event.key.toLowerCase()
-
-  if (event.ctrlKey || event.metaKey) {
-    if (key === 'z') {
-      event.preventDefault()
-      if (event.shiftKey) editor.redo()
-      else editor.undo()
-      return
-    }
-    if (key === 'y') {
-      event.preventDefault()
-      editor.redo()
-      return
-    }
-    if (key === 'a') {
-      event.preventDefault()
-      editor.selectAll()
-      return
-    }
-    if (key === 'd') {
-      event.preventDefault()
-      editor.clearSelection()
-      return
-    }
-    if (key === 'c') {
-      event.preventDefault()
-      if (!editor.copySelection()) editor.copyActiveCel()
-      return
-    }
-    if (key === 'x') {
-      event.preventDefault()
-      editor.cutSelection()
-      return
-    }
-    if (key === 'v') {
-      event.preventDefault()
-      if (!editor.pasteSelection()) editor.pasteActiveCel()
-      return
-    }
-    return
-  }
-
-  if (event.key === 'Escape') {
-    editor.clearSelection()
-    return
-  }
-
-  if (event.key === 'Delete' || event.key === 'Backspace') {
-    if (editor.selectionMask.value || editor.floatingSelection.value) {
-      event.preventDefault()
-      editor.deleteSelection()
-    }
-    return
-  }
-
-  if (event.key === 'Enter') {
-    if (editor.floatingSelection.value) {
-      event.preventDefault()
-      editor.commitFloatingSelection()
-      return
-    }
-    event.preventDefault()
-    editor.isPlaying.value = !editor.isPlaying.value
-    return
-  }
-
-  if (
-    event.key === 'ArrowLeft' ||
-    event.key === 'ArrowRight' ||
-    event.key === 'ArrowUp' ||
-    event.key === 'ArrowDown'
-  ) {
-    const dx = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
-    const dy = event.key === 'ArrowUp' ? -1 : event.key === 'ArrowDown' ? 1 : 0
-    if (editor.selectionMask.value || editor.floatingSelection.value || event.altKey) {
-      event.preventDefault()
-      if (event.shiftKey) editor.shiftActiveFrame(dx, dy)
-      else editor.shiftActiveLayer(dx, dy)
-    }
-    return
-  }
-
-  if (key === 'm') editor.setTool('marquee')
-  else if (key === 'w') editor.setTool('wand')
-  else if (key === 'v') editor.setTool('move')
-  else if (key === 'b') editor.setTool('brush')
-  else if (key === 'e') editor.setTool('eraser')
-  else if (key === 'g') editor.setTool('fill')
-  else if (key === 'i') editor.setTool('eyedropper')
-  else if (key === 'l') editor.setTool('line')
-  else if (key === 'u') editor.setTool('rect')
-  else if (key === 'o') editor.setTool('ellipse')
-  else if (key === 'd') editor.setTool('shading')
-  else if (key === 'x') editor.swapColors()
-  else if (event.key === '[') editor.setBrushSize(editor.brushSize.value - 1)
-  else if (event.key === ']') editor.setBrushSize(editor.brushSize.value + 1)
-  else if (event.key === ',') editor.stepFrame(-1)
-  else if (event.key === '.') editor.stepFrame(1)
-}
-
-onMounted(() => {
-  window.addEventListener('keydown', onKeydown)
-  window.addEventListener('resize', onWindowResize)
+onMounted(async () => {
   document.addEventListener('visibilitychange', onVisibilityChange)
+
+  if (props.initialDocument || props.initialRecipe) {
+    maybeStartTour()
+    return
+  }
+
+  if (useLocalProjects.value) {
+    await projects.refresh()
+    const latest = projects.projects.value[0]
+    if (latest) {
+      const doc = await projects.open(latest.id)
+      if (doc) {
+        editor.replaceDocument(doc)
+        maybeStartTour()
+        return
+      }
+    }
+  }
+
+  if (props.showTemplates) showTemplatesModal.value = true
+  else maybeStartTour()
 })
 
 onUnmounted(() => {
-  window.removeEventListener('keydown', onKeydown)
-  window.removeEventListener('resize', onWindowResize)
   document.removeEventListener('visibilitychange', onVisibilityChange)
-  stopResize()
   flushPending()
 })
 
@@ -560,8 +271,8 @@ defineExpose({
     class="app dudes-editor"
     :class="{
       'is-embedded': props.embedded,
-      'is-resizing-col': resizingPanel === 'inspector',
-      'is-resizing-row': resizingPanel === 'timeline'
+      'is-resizing-col': layout.resizingPanel.value === 'inspector',
+      'is-resizing-row': layout.resizingPanel.value === 'timeline'
     }"
   >
     <header class="topbar">
@@ -620,21 +331,21 @@ defineExpose({
 
       <div
         class="splitter splitter-vertical"
-        :class="{ dragging: resizingPanel === 'inspector' }"
+        :class="{ dragging: layout.resizingPanel.value === 'inspector' }"
         role="separator"
         aria-orientation="vertical"
         aria-label="Ширина правой панели"
-        :aria-valuenow="inspectorWidth"
-        :aria-valuemin="MIN_INSPECTOR_WIDTH"
-        :aria-valuemax="MAX_INSPECTOR_WIDTH"
+        :aria-valuenow="layout.inspectorWidth.value"
+        :aria-valuemin="layout.MIN_INSPECTOR_WIDTH"
+        :aria-valuemax="layout.MAX_INSPECTOR_WIDTH"
         tabindex="0"
         title="Потяни, чтобы изменить ширину панели (двойной клик — сбросить)"
-        @pointerdown="startInspectorResize"
-        @dblclick="resetInspectorWidth"
-        @keydown="onInspectorSplitterKeydown"
+        @pointerdown="layout.startInspectorResize"
+        @dblclick="layout.resetInspectorWidth"
+        @keydown="layout.onInspectorSplitterKeydown"
       />
 
-      <aside class="inspector" :style="{ width: `${inspectorWidth}px` }">
+      <aside class="inspector" :style="{ width: `${layout.inspectorWidth.value}px` }">
         <AnimationPreview :editor="editor" />
         <PalettePanel :editor="editor" />
         <IssuesPanel :editor="editor" />
@@ -643,25 +354,29 @@ defineExpose({
 
     <div
       class="splitter splitter-horizontal"
-      :class="{ dragging: resizingPanel === 'timeline' }"
+      :class="{ dragging: layout.resizingPanel.value === 'timeline' }"
       role="separator"
       aria-orientation="horizontal"
       aria-label="Высота таймлайна"
-      :aria-valuenow="timelineHeight"
-      :aria-valuemin="MIN_TIMELINE_HEIGHT"
-      :aria-valuemax="MAX_TIMELINE_HEIGHT"
+      :aria-valuenow="layout.timelineHeight.value"
+      :aria-valuemin="layout.MIN_TIMELINE_HEIGHT"
+      :aria-valuemax="layout.MAX_TIMELINE_HEIGHT"
       tabindex="0"
       title="Потяни, чтобы изменить высоту таймлайна (двойной клик — сбросить)"
-      @pointerdown="startTimelineResize"
-      @dblclick="resetTimelineHeight"
-      @keydown="onTimelineSplitterKeydown"
+      @pointerdown="layout.startTimelineResize"
+      @dblclick="layout.resetTimelineHeight"
+      @keydown="layout.onTimelineSplitterKeydown"
     />
 
     <TimelinePanel
       :editor="editor"
-      :collapsed="timelineCollapsed"
-      :style="timelineCollapsed ? undefined : { height: `${timelineHeight}px` }"
-      @toggle-collapse="toggleTimelineCollapse"
+      :collapsed="layout.timelineCollapsed.value"
+      :style="
+        layout.timelineCollapsed.value
+          ? undefined
+          : { height: `${layout.timelineHeight.value}px` }
+      "
+      @toggle-collapse="layout.toggleTimelineCollapse"
     />
 
     <TemplatePicker

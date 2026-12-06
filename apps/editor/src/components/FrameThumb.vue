@@ -7,12 +7,19 @@ import type { Editor } from '../composables/useEditor.js'
 const props = defineProps<{ editor: Editor; frame: number }>()
 
 const canvas = ref<HTMLCanvasElement | null>(null)
+let offscreen: HTMLCanvasElement | null = null
 
 function draw(): void {
   const element = canvas.value
   if (!element) return
   const context = element.getContext('2d')
   if (!context) return
+
+  if (!offscreen) {
+    offscreen = document.createElement('canvas')
+    offscreen.width = 32
+    offscreen.height = 32
+  }
 
   const image = new ImageData(
     new Uint8ClampedArray(
@@ -26,9 +33,6 @@ function draw(): void {
     32,
     32
   )
-  const offscreen = document.createElement('canvas')
-  offscreen.width = 32
-  offscreen.height = 32
   offscreen.getContext('2d')!.putImageData(image, 0, 0)
 
   context.imageSmoothingEnabled = false
