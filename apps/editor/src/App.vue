@@ -63,6 +63,7 @@ const timelineHeight = ref(
       )
   )
 )
+const timelineCollapsed = ref(false)
 const resizingPanel = ref<'inspector' | 'timeline' | null>(null)
 let resizeStartPos = 0
 let resizeStartSize = 0
@@ -81,6 +82,13 @@ function startInspectorResize(event: PointerEvent): void {
 function startTimelineResize(event: PointerEvent): void {
   if (event.button !== 0) return
   event.preventDefault()
+  if (timelineCollapsed.value) {
+    timelineCollapsed.value = false
+    timelineHeight.value = clampTimelineHeight(
+      MIN_TIMELINE_HEIGHT,
+      window.innerHeight
+    )
+  }
   resizingPanel.value = 'timeline'
   resizeStartPos = event.clientY
   resizeStartSize = timelineHeight.value
@@ -126,11 +134,16 @@ function resetInspectorWidth(): void {
 }
 
 function resetTimelineHeight(): void {
+  timelineCollapsed.value = false
   timelineHeight.value = clampTimelineHeight(
     DEFAULT_TIMELINE_HEIGHT,
     window.innerHeight
   )
   savePanelSize(TIMELINE_HEIGHT_KEY, timelineHeight.value)
+}
+
+function toggleTimelineCollapse(): void {
+  timelineCollapsed.value = !timelineCollapsed.value
 }
 
 function onInspectorSplitterKeydown(event: KeyboardEvent): void {
@@ -507,7 +520,9 @@ onUnmounted(() => {
 
     <TimelinePanel
       :editor="editor"
-      :style="{ height: `${timelineHeight}px` }"
+      :collapsed="timelineCollapsed"
+      :style="timelineCollapsed ? undefined : { height: `${timelineHeight}px` }"
+      @toggle-collapse="toggleTimelineCollapse"
     />
 
     <TemplatePicker

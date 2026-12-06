@@ -24,6 +24,7 @@ it('clamps inspector width to min, max, and viewport limits', () => {
 
 it('clamps timeline height to min, max, and viewport limits', () => {
   expect(clampTimelineHeight(40, 900)).toBe(MIN_TIMELINE_HEIGHT)
+  expect(clampTimelineHeight(120, 900)).toBe(MIN_TIMELINE_HEIGHT)
   expect(clampTimelineHeight(800, 900)).toBe(MAX_TIMELINE_HEIGHT)
   expect(clampTimelineHeight(260, 900)).toBe(260)
   expect(clampTimelineHeight(500, 560)).toBe(300)

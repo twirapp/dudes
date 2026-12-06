@@ -6,7 +6,7 @@ export const MIN_INSPECTOR_WIDTH = 220
 export const MAX_INSPECTOR_WIDTH = 560
 
 export const DEFAULT_TIMELINE_HEIGHT = 310
-export const MIN_TIMELINE_HEIGHT = 120
+export const MIN_TIMELINE_HEIGHT = 240
 export const MAX_TIMELINE_HEIGHT = 520
 
 const MIN_MAIN_STAGE_WIDTH = 340
