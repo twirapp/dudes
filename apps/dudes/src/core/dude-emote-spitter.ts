@@ -66,7 +66,7 @@ export class DudeEmoteSpitter {
       child.scale.x += (DELTA_TIME * SCALE_SPEED) / ROUND
       child.scale.y += (DELTA_TIME * SCALE_SPEED) / ROUND
 
-      if (child.scale.x >= 2) {
+      if (child.scale.x >= 1) {
         child.alpha -= (DELTA_TIME * ALPHA_SPEED) / ROUND
       }
 

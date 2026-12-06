@@ -81,6 +81,11 @@ export class DudeMessageBox {
     this.messageQueue.push(message.trim())
   }
 
+  destroy(): void {
+    this.showAnimation?.kill()
+    this.hideAnimation?.kill()
+  }
+
   private setText(text: string): void {
     if (!this.text) return
 

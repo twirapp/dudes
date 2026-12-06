@@ -29,6 +29,11 @@ import type {
   TextureProvider
 } from './texture-provider.js'
 
+export interface ViewportSize {
+  width: number
+  height: number
+}
+
 export class Dude {
   readonly view = new Container()
 
@@ -68,7 +73,11 @@ export class Dude {
     private readonly textureProvider: TextureProvider,
     private readonly spriteLoader: SpriteLoader,
     private readonly soundsLoader: SoundsLoader,
-    private readonly settings: DudeSettings
+    private readonly settings: DudeSettings,
+    private readonly viewport: () => ViewportSize = () => ({
+      width: window.innerWidth,
+      height: window.innerHeight
+    })
   ) {
     this.jump = this.jump.bind(this)
   }
@@ -90,7 +99,7 @@ export class Dude {
 
     this.view.y = -(Collider.Y + Collider.Height - SPRITE_SIZE / 2) * this.scale
     this.view.x =
-      Math.random() * (window.innerWidth - SPRITE_SIZE * this.scale) +
+      Math.random() * (this.viewport().width - SPRITE_SIZE * this.scale) +
       (SPRITE_SIZE / 2) * this.scale
 
     this.nameBox = new DudeNameBox(
@@ -240,16 +249,17 @@ export class Dude {
       y: this.view.position.y + (this.velocity.y * DELTA_TIME) / ROUND
     }
 
+    const viewport = this.viewport()
     if (
       newPosition.y +
         (Collider.Y + Collider.Height - SPRITE_SIZE / 2) * this.scale >
-      window.innerHeight
+      viewport.height
     ) {
       this.velocity.y = 0
       this.velocity.x = 0
 
       newPosition.y =
-        window.innerHeight -
+        viewport.height -
         (Collider.Y + Collider.Height - SPRITE_SIZE / 2) * this.scale
 
       if (this.currentFrameTag === DudesFrameTags.fall) {
@@ -264,7 +274,7 @@ export class Dude {
       this.playAnimation(DudesFrameTags.fall)
     }
 
-    const width = window.innerWidth
+    const width = viewport.width
     const isCollidingMore =
       this.view.x + (Collider.Width / 2) * this.scale >= width
     const isCollidingLess = this.view.x - (Collider.Width / 2) * this.scale <= 0
@@ -327,6 +337,7 @@ export class Dude {
         for (const onRemove of this.onRemoveCallbacks) {
           onRemove()
         }
+        return
       }
     }
 
@@ -393,5 +404,10 @@ export class Dude {
 
   onRemove(callback: () => void) {
     this.onRemoveCallbacks.push(callback)
+  }
+
+  destroy(): void {
+    this.messageBox?.destroy()
+    this.view.destroy({ children: true })
   }
 }
