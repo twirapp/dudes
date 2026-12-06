@@ -40,7 +40,7 @@ export function downloadBytes(
   filename: string,
   mimeType = 'application/zip'
 ): void {
-  const blob = new Blob([bytes], { type: mimeType })
+  const blob = new Blob([Uint8Array.from(bytes)], { type: mimeType })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

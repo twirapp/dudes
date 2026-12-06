@@ -3,7 +3,7 @@
   "style": "default",
   "typescript": true,
   "tailwind": {
-    "config": "tailwind.config.js",
+    "config": "",
     "css": "src/pages/sprite-builder/index.css",
     "baseColor": "zinc",
     "cssVariables": true

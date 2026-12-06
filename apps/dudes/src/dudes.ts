@@ -1,4 +1,5 @@
-import { Container, Renderer } from 'pixi.js'
+import { Container, WebGLRenderer } from 'pixi.js'
+import type { Renderer } from 'pixi.js'
 
 import { DudeSettings } from './core/dude-settings.js'
 import { Dude, type ViewportSize } from './core/dude.js'
@@ -60,18 +61,27 @@ export class Dudes {
 
   async init(canvas: HTMLCanvasElement): Promise<void> {
     this.canvas = canvas
+    canvas.style.display = 'block'
+    canvas.style.width = '100%'
+    canvas.style.height = '100%'
     await this.spriteLoader.init()
     await this.soundsLoader.init()
     if (this.disposed) return
 
     const { width, height } = this.viewport()
-    this.renderer = new Renderer({
+    const renderer = new WebGLRenderer()
+    await renderer.init({
       width,
       height,
       backgroundAlpha: 0,
-      view: canvas,
+      canvas,
       antialias: true
     })
+    if (this.disposed) {
+      renderer.destroy()
+      return
+    }
+    this.renderer = renderer
 
     if (canvas.parentElement && typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(this.onResize)

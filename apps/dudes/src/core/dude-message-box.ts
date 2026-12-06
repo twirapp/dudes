@@ -1,5 +1,5 @@
 import { gsap } from 'gsap'
-import { Container, Graphics, Text, TextMetrics } from 'pixi.js'
+import { CanvasTextMetrics, Container, Graphics, Text } from 'pixi.js'
 
 import {
   ANIMATION_TIME,
@@ -89,7 +89,7 @@ export class DudeMessageBox {
   private setText(text: string): void {
     if (!this.text) return
 
-    const metrics = TextMetrics.measureText(text, this.text.style)
+    const metrics = CanvasTextMetrics.measureText(text, this.text.style)
 
     this.text.text =
       metrics.lines.length > 4
@@ -137,26 +137,29 @@ export class DudeMessageBox {
   private show(message: string): void {
     const styles = this.mergeStyles()
 
-    this.text = new Text('', {
-      ...styles,
-      align: 'left',
-      breakWords: true,
-      wordWrap: true,
-      wordWrapWidth: 200
+    this.text = new Text({
+      text: '',
+      style: {
+        ...styles,
+        align: 'left',
+        breakWords: true,
+        wordWrap: true,
+        wordWrapWidth: 200
+      }
     })
 
     this.text.anchor.set(0.5, 1)
     this.text.position.set(0, -styles.padding)
     this.setText(message)
 
+    const metrics = CanvasTextMetrics.measureText(this.text.text, this.text.style)
+    const textWidth = metrics.width
+    const textHeight = metrics.height
+
     this.box = new Graphics()
-    this.box.beginFill(styles.boxColor)
 
     const arrowX = this.box.x + this.box.width / 2
     const arrowY = this.box.y + this.box.height
-
-    this.box.lineTo(arrowX, arrowY + ARROW_HEIGHT)
-    this.box.lineTo(arrowX + ARROW_HALF_WIDTH, arrowY)
 
     const isShortMessage = message.length < 6
     const paddingLeft = isShortMessage
@@ -166,14 +169,23 @@ export class DudeMessageBox {
       ? styles.padding + ARROW_HALF_WIDTH
       : styles.padding
 
-    this.box.drawRoundedRect(
-      this.text.x - paddingLeft - this.text.width * this.text.anchor.x,
-      this.text.y - styles.padding - this.text.height * this.text.anchor.y,
-      this.text.width + paddingRight * 2,
-      this.text.height + styles.padding * 2,
-      styles.borderRadius
-    )
-    this.box.endFill()
+    this.box
+      .poly([
+        0,
+        0,
+        arrowX,
+        arrowY + ARROW_HEIGHT,
+        arrowX + ARROW_HALF_WIDTH,
+        arrowY
+      ])
+      .roundRect(
+        this.text.x - paddingLeft - textWidth * this.text.anchor.x,
+        this.text.y - styles.padding - textHeight * this.text.anchor.y,
+        textWidth + paddingRight * 2,
+        textHeight + styles.padding * 2,
+        styles.borderRadius
+      )
+      .fill({ color: styles.boxColor })
 
     this.container.addChild(this.box, this.text)
   }

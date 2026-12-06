@@ -8,7 +8,10 @@ import { useDudesSettings } from '../overlay/use-dudes-settings.js'
 
 const { spriteLayers } = storeToRefs(useDudesSettings())
 const dudesIframe = useDudesIframe()
-const { dudesIframeRef } = storeToRefs(dudesIframe)
+
+function bindDudesIframe(el: unknown): void {
+  dudesIframe.dudesIframeRef = el instanceof HTMLIFrameElement ? el : undefined
+}
 
 function spawnDude() {
   dudesIframe.sendMessage({
@@ -60,7 +63,7 @@ watch(() => dudesIframe.dudesInited, (inited) => {
   <div class="grid grid-flow-col grid-rows-1 gap-4">
     <div class="flex flex-col gap-2">
       <iframe
-        ref="dudesIframeRef"
+        :ref="bindDudesIframe"
         class="h-full w-full border border-input rounded bg-muted"
         src="overlay.html"
       />

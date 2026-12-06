@@ -1,15 +1,14 @@
 import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
-import autoprefixer from 'autoprefixer'
 import { defineConfig } from 'vite'
 import { createMpaPlugin } from 'vite-plugin-virtual-mpa'
-
-import tailwind from 'tailwindcss'
 
 export default defineConfig({
   base: './',
   plugins: [
     vue(),
+    tailwindcss(),
     createMpaPlugin({
       htmlMinify: true,
       pages: [
@@ -49,11 +48,6 @@ export default defineConfig({
     })
 
   ],
-  css: {
-    postcss: {
-      plugins: [tailwind(), autoprefixer()]
-    }
-  },
   resolve: {
     alias: [
       {

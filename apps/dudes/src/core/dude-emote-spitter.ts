@@ -44,13 +44,13 @@ export class DudeEmoteSpitter {
       if (emoteFromCache instanceof AnimatedGIF) {
         return emoteFromCache.clone()
       }
-      return new Sprite(Texture.from(emoteFromCache.texture.baseTexture))
+      return new Sprite(Texture.from(emoteFromCache.texture.source))
     }
 
     if (!url.endsWith('.gif')) {
       const sprite = Sprite.from(url)
       emotesCache.set(url, sprite)
-      return new Sprite(Texture.from(sprite.texture.baseTexture))
+      return new Sprite(Texture.from(sprite.texture.source))
     }
 
     const response = await fetch(url)

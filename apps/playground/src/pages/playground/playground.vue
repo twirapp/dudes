@@ -18,7 +18,11 @@ const {
 } = storeToRefs(useDudesSettings())
 
 const dudesIframe = useDudesIframe()
-const { dudesIframeRef, dudesInited } = storeToRefs(dudesIframe)
+const { dudesInited } = storeToRefs(dudesIframe)
+
+function bindDudesIframe(el: unknown): void {
+  dudesIframe.dudesIframeRef = el instanceof HTMLIFrameElement ? el : undefined
+}
 
 watch(dudesSettings, (settings) => {
   dudesIframe.sendMessage({
@@ -336,7 +340,7 @@ function onPaneCreated(pane: Pane) {
     />
   </Teleport>
   <iframe
-    ref="dudesIframeRef"
+    :ref="bindDudesIframe"
     class="w-full h-full"
     src="overlay.html"
     frameborder="false"

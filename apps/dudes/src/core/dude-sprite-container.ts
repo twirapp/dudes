@@ -1,4 +1,5 @@
 import { AnimatedSprite, Container } from 'pixi.js'
+import type { Ticker } from 'pixi.js'
 
 import { DudesLayersKeys } from './texture-provider.js'
 import type { DudesLayer } from './texture-provider.js'
@@ -16,7 +17,7 @@ export class DudeSpriteContainer {
     animatedSprites.forEach((sprite, index) => {
       if (!sprite) return
 
-      const layer = sprite.name as DudesLayer
+      const layer = sprite.label as DudesLayer
       sprite.zIndex = index + 1
       sprite.anchor.set(0.5)
       sprite.play()
@@ -26,9 +27,10 @@ export class DudeSpriteContainer {
   }
 
   update(delta: number): void {
+    const ticker = { deltaTime: delta } as Ticker
     for (const layer of DudesLayersKeys) {
       const layerKey = layer as DudesLayer
-      this[layerKey]?.update(delta)
+      this[layerKey]?.update(ticker)
     }
   }
 

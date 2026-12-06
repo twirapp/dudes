@@ -1,8 +1,5 @@
-@import 'v-tweakpane/dist/v-tweakpane.css';
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'v-tweakpane/dist/index.css';
+@import 'tailwindcss';
 
 * {
   margin: 0;

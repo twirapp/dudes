@@ -20,12 +20,12 @@
     "build": "vite build"
   },
   "devDependencies": {
-    "vite": "5.2.6",
-    "vite-plugin-dts": "3.7.3"
+    "vite": "8.4.1",
+    "vite-plugin-dts": "5.1.2"
   },
   "dependencies": {
-    "@pixi/gif": "2.1.1",
-    "gsap": "3.12.5",
-    "pixi.js": "7.4.0"
+    "@pixi/gif": "3.0.1",
+    "gsap": "3.15.1",
+    "pixi.js": "8.23.0"
   }
 }

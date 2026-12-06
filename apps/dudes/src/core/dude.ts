@@ -1,5 +1,5 @@
 import { Container } from 'pixi.js'
-import type { IPointData } from 'pixi.js'
+import type { PointData } from 'pixi.js'
 
 import {
   Collider,
@@ -46,7 +46,7 @@ export class Dude {
   private messageBox: DudeMessageBox
   private emoteSpitter: DudeEmoteSpitter
 
-  private velocity: IPointData = {
+  private velocity: PointData = {
     x: 0,
     y: 0
   }

@@ -1,8 +1,8 @@
-import { Assets, BaseTexture, Spritesheet } from 'pixi.js'
+import { Assets, Spritesheet, Texture } from 'pixi.js'
 import type {
   AssetInitOptions,
-  ISpritesheetData,
-  ISpritesheetFrameData
+  SpritesheetData,
+  SpritesheetFrameData
 } from 'pixi.js'
 
 import { isBase64 } from '../helpers.js'
@@ -10,11 +10,11 @@ import { DudesFrameTags } from './texture-provider.js'
 import type { DudesTypes } from '../types.js'
 import type { TextureProvider } from './texture-provider.js'
 
-export interface SpriteFrameData extends ISpritesheetFrameData {
+export interface SpriteFrameData extends SpritesheetFrameData {
   duration: number
 }
 
-export interface SpriteData extends ISpritesheetData {
+export interface SpriteData extends SpritesheetData {
   frames: Record<string, SpriteFrameData>
 }
 
@@ -119,11 +119,10 @@ export class SpriteLoader {
     }
 
     if (isBase64(spriteData.src)) {
-      const baseTexture = BaseTexture.from(spriteData.src)
-      return new Spritesheet(baseTexture, spritesheet)
+      return new Spritesheet(Texture.from(spriteData.src), spritesheet)
     }
 
-    const texture = await Assets.load(spriteData.src)
+    const texture = await Assets.load<Texture>(spriteData.src)
     return new Spritesheet(texture, spritesheet)
   }
 }

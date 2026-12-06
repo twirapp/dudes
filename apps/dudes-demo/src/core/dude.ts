@@ -1,5 +1,4 @@
 import { Container } from 'pixi.js'
-import type { IPointData } from 'pixi.js'
 
 import {
   Collider,

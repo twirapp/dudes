@@ -4,7 +4,7 @@ import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import * as z from 'zod'
 
-import { Check, ChevronsUpDown } from 'lucide-vue-next'
+import { Check, ChevronsUpDown } from '@lucide/vue'
 import { cn } from '@/utils'
 import { Button } from '../ui/button'
 import {
@@ -74,7 +74,7 @@ for (const layer of ['eyes', 'mouth', 'hat', 'cosmetics']) {
 }
 
 const formSchema = toTypedSchema(z.object({
-  body: z.string({ required_error: 'Please select a body.' }),
+  body: z.string({ error: 'Please select a body.' }),
   bodyColor: z.string(),
 
   eyes: z.string(),
