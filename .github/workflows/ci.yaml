@@ -48,11 +48,4 @@ jobs:
           folder: apps/playground/dist
 
       - name: Publish packages to NPM
-        shell: bash
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -n "$NPM_TOKEN" ]; then
-            echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
-          fi
-          pnpm -r publish --access public --provenance --no-git-checks
+        run: pnpm -r publish --access public --provenance --no-git-checks
