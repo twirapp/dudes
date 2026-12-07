@@ -1,7 +1,15 @@
 {
   "name": "@twirapp/dudes",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/twirapp/dudes.git",
+    "directory": "apps/dudes"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "dist"
   ],

@@ -2,6 +2,14 @@
   "name": "@twirapp/dudes-sprite",
   "version": "0.1.0",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/twirapp/dudes.git",
+    "directory": "packages/dudes-sprite"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "dist"
   ],

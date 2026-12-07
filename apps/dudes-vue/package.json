@@ -1,7 +1,15 @@
 {
   "name": "@twirapp/dudes-vue",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/twirapp/dudes.git",
+    "directory": "apps/dudes-vue"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "dist"
   ],
@@ -25,13 +33,13 @@
   "devDependencies": {
     "@vitejs/plugin-vue": "catalog:",
     "vite": "catalog:",
+    "vue": "catalog:",
     "vue-tsc": "catalog:"
   },
   "peerDependencies": {
     "vue": ">=3.0.0"
   },
   "dependencies": {
-    "@twirapp/dudes": "workspace:*",
-    "vue": "catalog:"
+    "@twirapp/dudes": "workspace:*"
   }
 }
